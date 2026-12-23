@@ -3,30 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Grace Pharmacy - Odoo Style Reports</title>
+<title>The Grace Pharmacy - Reports</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
  body{background:#F8FAF9;font-family:Inter,system-ui,sans-serif}
  .card{background:#fff;border-radius:14px;border:1px solid #e5e7eb;box-shadow:0 2px 8px rgba(0,0,0,.04)}
- .inp{border:1px solid #d1d5db;border-radius:8px;padding:9px 11px;width:100%;font-size:13px;background:#fff;outline:none}
- .btn{background:#0A5C36;color:#fff;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer}
- .odoo-head{background:#714B67;color:#fff}
- .odoo-head2{background:#017E84;color:#fff}
- .num{text-align:right;font-variant-numeric:tabular-nums}
+ .inp{border:2px solid #714B67;border-radius:8px;padding:11px;width:100%;font-size:14px;background:#FFFBEB;font-weight:600;outline:none}
+ .inp:focus{border-color:#0A5C36;background:#fff}
+ .btn{background:#0A5C36;color:#fff;border-radius:8px;padding:12px 16px;font-size:13px;font-weight:700;cursor:pointer}
+ .head{background:#714B67;color:#fff}
+ .num{text-align:right}
  .total-row{background:#f3f0f2;font-weight:700}
  .grand-row{background:#714B67;color:#fff;font-weight:700}
- .month-btn{padding:8px 0;border:1px solid #e5e7eb;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;background:#fff}
- .month-btn.active{background:#714B67;color:#fff;border-color:#714B67}
  .tab-btn{padding:9px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;background:#fff;border:1px solid #e5e7eb}
  .tab-btn.active{background:#0A5C36;color:#fff;border-color:#0A5C36}
- @media print{
-   body{background:#fff !important}
-   .no-print{display:none !important}
-   header{display:flex !important}
-   .card{box-shadow:none !important;border:1px solid #ddd !important;break-inside:avoid}
-   img{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
- }
+ .quick-btn{padding:8px 12px;border:1px solid #ddd;border-radius:999px;font-size:12px;font-weight:600;background:#fff;cursor:pointer}
+ .quick-btn.active{background:#714B67;color:#fff}
+ @media print{ .no-print{display:none!important} body{background:#fff} .card{box-shadow:none} }
 </style>
 </head>
 <body>
@@ -34,67 +28,79 @@
  <div class="max-w-[1420px] mx-auto px-3 py-2.5 flex justify-between items-center">
   <div class="flex items-center gap-2">
    <img src="logo.png" class="w-8 h-8 rounded-lg border p-0.5" onerror="this.style.display='none'">
-   <span class="font-bold text-[#714B67] text-[14px]">The Grace Pharmacy</span>
-   <span class="text-[11px] bg-[#714B67] text-white px-2 py-1 rounded-full">Odoo Style • Accounting</span>
+   <span class="font-bold text-[#714B67] text-[14px]">The Grace Pharmacy - Reports</span>
    <span id="rateBadge" class="bg-[#0A5C36] text-white px-2.5 py-1 rounded-full text-[10px]">Rate: 8000 SSP</span>
   </div>
-  <a href="index.html" class="text-[11px] font-bold text-[#714B67] border px-3 py-1.5 rounded-full">← Back to System</a>
+  <a href="index.html" class="text-[11px] font-bold text-[#714B67] border px-3 py-1.5 rounded-full">Back to System</a>
  </div>
 </header>
 
 <main class="max-w-[1420px] mx-auto p-3">
- <!-- ODOO FILTER BAR -->
- <div class="card p-3 no-print">
+ <div class="card p-4 no-print border-2 border-[#714B67]">
+  <h2 class="font-bold text-[#714B67] text-[15px]">1. Choose Date</h2>
+  <div class="grid md:grid-cols-4 gap-3 mt-3 items-end">
+   <div>
+    <label class="text-[12px] font-bold text-red-600">From Date *</label>
+    <input id="fromDate" type="date" class="inp">
+   </div>
+   <div>
+    <label class="text-[12px] font-bold text-red-600">To Date *</label>
+    <input id="toDate" type="date" class="inp">
+   </div>
+   <div>
+    <label class="text-[12px] font-bold">Report Type</label>
+    <select id="typeSel" class="inp" style="background:#fff">
+      <option value="pl">Profit and Loss</option>
+      <option value="sales">Sales Report</option>
+      <option value="expenses">Expenses Report</option>
+      <option value="stock">Stock Report</option>
+      <option value="debts">Debts and Cash Flow</option>
+      <option value="all">Full Report - All</option>
+    </select>
+   </div>
+   <button onclick="showReport()" class="btn bg-[#714B67] text-[15px] py-3">Generate Report</button>
+  </div>
+
+  <div class="flex gap-2 mt-3 flex-wrap">
+   <button onclick="setQuick('today',this)" class="quick-btn">Today</button>
+   <button onclick="setQuick('yesterday',this)" class="quick-btn">Yesterday</button>
+   <button onclick="setQuick('week',this)" class="quick-btn">Last 7 Days</button>
+   <button onclick="setQuick('month',this)" class="quick-btn active">This Month</button>
+   <button onclick="setQuick('lastmonth',this)" class="quick-btn">Last Month</button>
+   <button onclick="setQuick('year',this)" class="quick-btn">This Year</button>
+  </div>
+  <p class="text-[12px] text-gray-600 mt-2">For one day only, put the same day in From and To. Example: From 23/12/2026 To 23/12/2026. For a range, example: From 01/12/2026 To 23/12/2026.</p>
+  <p id="dateError" class="hidden text-[13px] font-bold text-red-600 bg-red-50 border p-2 rounded-lg mt-2"></p>
+ </div>
+
+ <div class="card p-3 no-print mt-3">
   <div class="flex flex-wrap gap-2 items-center justify-between">
    <div class="flex gap-2 flex-wrap">
-    <button onclick="setTab('pl',this)" class="tab-btn active">📊 Profit & Loss</button>
-    <button onclick="setTab('bs',this)" class="tab-btn">🏦 Balance Sheet</button>
-    <button onclick="setTab('cf',this)" class="tab-btn">💵 Cash Flow</button>
-    <button onclick="setTab('aged',this)" class="tab-btn">⏰ Aged Receivable / Payable</button>
-    <button onclick="setTab('sales',this)" class="tab-btn">🛒 Sales by Month</button>
-    <button onclick="setTab('stock',this)" class="tab-btn">📦 Stock / Shortage</button>
+    <button onclick="setTab('pl',this)" class="tab-btn active">Profit and Loss</button>
+    <button onclick="setTab('sales',this)" class="tab-btn">Sales</button>
+    <button onclick="setTab('expenses',this)" class="tab-btn">Expenses</button>
+    <button onclick="setTab('stock',this)" class="tab-btn">Stock</button>
+    <button onclick="setTab('debts',this)" class="tab-btn">Debts</button>
+    <button onclick="setTab('all',this)" class="tab-btn">Full Report</button>
    </div>
-   <div class="flex gap-2 flex-wrap">
-    <select id="yearSel" class="inp w-[110px]" onchange="render()"></select>
-    <select id="shiftSel" class="inp w-[130px]" onchange="render()"><option value="All">All Shifts</option><option value="Morning">Morning Shift</option><option value="Evening">Evening Shift</option></select>
-    <button onclick="printClean()" class="btn bg-[#714B67]">📄 Download PDF / Print</button>
+   <div class="flex gap-2">
+    <select id="shiftSel" class="inp w-[140px]" style="background:#fff" onchange="showReport()"><option value="All">All Shifts</option><option value="Morning">Morning</option><option value="Evening">Evening</option></select>
+    <button onclick="doPrint()" class="btn bg-[#714B67]">Download PDF / Print</button>
     <button onclick="exportExcel()" class="btn bg-[#C8A951] text-black">Excel</button>
    </div>
   </div>
-
-  <!-- MONTHS 1-12 LIKE ODOO -->
-  <div class="mt-3">
-   <p class="text-[11px] font-bold text-gray-600 mb-2">Select Month - Click one month for detail, or click Compare to see all 12 months:</p>
-   <div class="grid grid-cols-6 md:grid-cols-13 gap-1.5">
-    <button onclick="setCompare()" id="btnCompare" class="month-btn active bg-[#017E84] text-white">Compare<br>Jan-Dec</button>
-    <button onclick="setMonth(1,this)" class="month-btn">Jan<br>شهر 1</button>
-    <button onclick="setMonth(2,this)" class="month-btn">Feb<br>شهر 2</button>
-    <button onclick="setMonth(3,this)" class="month-btn">Mar<br>شهر 3</button>
-    <button onclick="setMonth(4,this)" class="month-btn">Apr<br>شهر 4</button>
-    <button onclick="setMonth(5,this)" class="month-btn">May<br>شهر 5</button>
-    <button onclick="setMonth(6,this)" class="month-btn">Jun<br>شهر 6</button>
-    <button onclick="setMonth(7,this)" class="month-btn">Jul<br>شهر 7</button>
-    <button onclick="setMonth(8,this)" class="month-btn">Aug<br>شهر 8</button>
-    <button onclick="setMonth(9,this)" class="month-btn">Sep<br>شهر 9</button>
-    <button onclick="setMonth(10,this)" class="month-btn">Oct<br>شهر 10</button>
-    <button onclick="setMonth(11,this)" class="month-btn">Nov<br>شهر 11</button>
-    <button onclick="setMonth(12,this)" class="month-btn">Dec<br>شهر 12</button>
-   </div>
-  </div>
-  <p class="text-[11px] text-gray-500 mt-2">⚠️ افتح الرابط في <b>Chrome</b> مش في الواتساب، عشان زر الـ PDF يشتغل. دوس على الرابط مطولاً و اختار Open in Chrome.</p>
  </div>
 
- <!-- REPORT PAPER -->
  <div id="reportPaper" class="card p-4 mt-3">
   <div class="flex items-center gap-3">
    <img src="logo.png" class="w-[65px] h-[65px] object-contain border rounded-xl p-1 bg-white" onerror="this.style.display='none'">
-   <div><h1 class="font-bold text-[#714B67] text-[20px] leading-none">THE GRACE PHARMACY</h1><p class="text-[11px] text-gray-500">Juba, South Sudan • Odoo Style Accounting Report</p></div>
-   <div class="ml-auto text-right"><p id="rTitle" class="font-bold text-[13px]">PROFIT & LOSS</p><p id="rPeriod" class="text-[11px] text-gray-500">Year 2026 • All Months</p></div>
+   <div><h1 class="font-bold text-[#714B67] text-[20px] leading-none">THE GRACE PHARMACY</h1><p class="text-[11px] text-gray-500">Juba, South Sudan - Official Report</p></div>
+   <div class="ml-auto text-right"><p id="rTitle" class="font-bold text-[13px]">PROFIT AND LOSS</p><p id="rPeriod" class="text-[11px] text-gray-500">Select dates above and click Generate</p></div>
   </div>
   <hr class="my-3">
   <div id="cards"></div>
-  <div id="content"></div>
-  <div class="flex justify-between mt-8 text-[12px]"><span>Prepared By: ______________</span><span>Accountant: ______________</span><span>Manager Signature: ______________</span></div>
+  <div id="content"><p class="text-[14px] text-center py-6">Choose the date above and click Generate Report to view the report here.</p></div>
+  <div class="flex justify-between mt-8 text-[12px]"><span>Prepared By: ______________</span><span>Accountant: ______________</span><span>Manager: ______________</span></div>
  </div>
 </main>
 
@@ -107,190 +113,151 @@ let debtPayments = JSON.parse(localStorage.getItem('gp_debt_payments')||'[]');
 let rate = parseInt(localStorage.getItem('gp_rate')||'8000');
 document.getElementById('rateBadge').textContent='Rate: '+rate.toLocaleString()+' SSP';
 
-let currentTab='pl', selectedMonth=0, compareMode=true, currentYear=new Date().getFullYear();
-let yearSel=document.getElementById('yearSel');
-let years=[...new Set([...sales.map(s=>s.date?.slice(0,4)), ...expenses.map(e=>e.date?.slice(0,4)), String(currentYear)])].filter(Boolean).sort().reverse();
-if(years.length===0) years=[String(currentYear)];
-yearSel.innerHTML=years.map(y=>`<option value="${y}" ${y==currentYear?'selected':''}>Year ${y}</option>`).join('');
-currentYear=parseInt(yearSel.value);
+let currentTab='pl', lastData=null;
+let fromEl=document.getElementById('fromDate'), toEl=document.getElementById('toDate'), typeEl=document.getElementById('typeSel');
 
 function money(n){ return Number(n||0).toLocaleString()+' SSP'; }
 function usd(n){ return '$'+(Number(n||0)/rate).toFixed(2); }
 function esc(s){ let d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
-function monthKey(y,m){ return `${y}-${String(m).padStart(2,'0')}`; }
-function monthName(m){ return ['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m]; }
 
-function setTab(t,btn){ currentTab=t; document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); render(); }
-function setMonth(m,btn){ selectedMonth=m; compareMode=false; document.querySelectorAll('.month-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.getElementById('btnCompare').classList.remove('active'); render(); }
-function setCompare(){ selectedMonth=0; compareMode=true; document.querySelectorAll('.month-btn').forEach(b=>b.classList.remove('active')); document.getElementById('btnCompare').classList.add('active'); render(); }
+function setQuick(mode, btn){
+  document.querySelectorAll('.quick-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  let today=new Date(), f=new Date(), t=new Date();
+  if(mode==='today'){ f=today; t=today; }
+  if(mode==='yesterday'){ f=new Date(today); f.setDate(today.getDate()-1); t=new Date(f); }
+  if(mode==='week'){ f=new Date(today); f.setDate(today.getDate()-6); t=today; }
+  if(mode==='month'){ f=new Date(today.getFullYear(), today.getMonth(), 1); t=today; }
+  if(mode==='lastmonth'){ f=new Date(today.getFullYear(), today.getMonth()-1, 1); t=new Date(today.getFullYear(), today.getMonth(), 0); }
+  if(mode==='year'){ f=new Date(today.getFullYear(),0,1); t=today; }
+  fromEl.value=f.toISOString().slice(0,10);
+  toEl.value=t.toISOString().slice(0,10);
+  showReport();
+}
+function setTab(tab, btn){
+  currentTab=tab; typeEl.value=tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  showReport();
+}
+typeEl.addEventListener('change', ()=>{ currentTab=typeEl.value; showReport(); });
 
-function calcMonth(y,m,shift){
-  let key=monthKey(y,m);
-  let fSales=sales.filter(s=> s.date?.startsWith(key) && (shift==='All'||s.jubaShift===shift||s.shift===shift));
-  let fExp=expenses.filter(e=> e.date?.startsWith(key) && (shift==='All'||e.shift===shift));
-  let fPay=debtPayments.filter(p=> p.date?.startsWith(key));
+function showReport(){
+  let f=fromEl.value, t=toEl.value;
+  let err=document.getElementById('dateError');
+  if(!f || !t){
+    err.textContent='Please select both From Date and To Date. For one day, put the same day in both fields.';
+    err.classList.remove('hidden');
+    return;
+  }
+  if(f>t){
+    err.textContent='From Date must be before To Date. Example: From 01/12/2026 To 23/12/2026';
+    err.classList.remove('hidden');
+    return;
+  }
+  err.classList.add('hidden');
+  currentTab=typeEl.value;
+  let shift=document.getElementById('shiftSel').value;
+
+  let fSales=sales.filter(s=> s.date>=f && s.date<=t && (shift==='All'||s.jubaShift===shift||s.shift===shift));
+  let fExp=expenses.filter(e=> e.date>=f && e.date<=t && (shift==='All'||e.shift===shift));
+  let fPay=debtPayments.filter(p=> p.date>=f && p.date<=t);
+
   let revenue=0,cogs=0,gross=0,qty=0;
   let byMed={};
   fSales.forEach(s=> (s.items||[]).forEach(it=>{
     let q=Number(it.qty||0), rev=q*Number(it.sell||0), cost=q*Number(it.buy||0);
     revenue+=rev; cogs+=cost; gross+=rev-cost; qty+=q;
-    if(!byMed[it.id]) byMed[it.id]={name:it.name,qty:0,revenue:0,profit:0};
-    byMed[it.id].qty+=q; byMed[it.id].revenue+=rev; byMed[it.id].profit+=rev-cost;
+    if(!byMed[it.id]) byMed[it.id]={name:it.name,qty:0,revenue:0,cost:0,profit:0};
+    byMed[it.id].qty+=q; byMed[it.id].revenue+=rev; byMed[it.id].cost+=cost; byMed[it.id].profit+=rev-cost;
   }));
   let totalExp=fExp.reduce((a,e)=>a+Number(e.amount||0),0);
   let net=gross-totalExp;
   let rec=fPay.filter(p=>p.type==='receivable').reduce((a,p)=>a+Number(p.paidAmount||0),0);
   let pay=fPay.filter(p=>p.type==='payable').reduce((a,p)=>a+Number(p.paidAmount||0),0);
   let cash=revenue-totalExp+rec-pay;
-  return {key,month:m,revenue,cogs,gross,totalExp,net,rec,pay,cash,qty,trans:fSales.length,byMed,fExp,fSales};
-}
-function calcYear(y,shift){ let arr=[]; for(let m=1;m<=12;m++) arr.push(calcMonth(y,m,shift)); return arr; }
+  let stockBuy=meds.reduce((a,m)=>a+Number(m.buy||0)*Number(m.qty||0),0);
+  let stockSell=meds.reduce((a,m)=>a+Number(m.sell||0)*Number(m.qty||0),0);
 
-let lastData=null;
-function render(){
-  currentYear=parseInt(yearSel.value);
-  let shift=document.getElementById('shiftSel').value;
-  let months=calcYear(currentYear,shift);
-  let monthsToShow = compareMode ? months : [months[selectedMonth-1]];
-  let periodText = compareMode ? `Year ${currentYear} • Jan - Dec • ${shift} Shifts` : `Year ${currentYear} • ${monthName(selectedMonth)} - شهر ${selectedMonth} • ${shift}`;
+  lastData={f,t,type:currentTab,shift,revenue,cogs,gross,totalExp,net,rec,pay,cash,qty,trans:fSales.length,stockBuy,stockSell,byMed,fExp,fSales};
+
+  let periodText = f===t ? `Date: ${f} - One Day` : `Period: ${f} to ${t} - ${shift} Shifts`;
   document.getElementById('rPeriod').textContent=periodText;
-  let total={revenue:0,cogs:0,gross:0,totalExp:0,net:0,cash:0,qty:0,trans:0};
-  monthsToShow.forEach(m=>{ total.revenue+=m.revenue; total.cogs+=m.cogs; total.gross+=m.gross; total.totalExp+=m.totalExp; total.net+=m.net; total.cash+=m.cash; total.qty+=m.qty; total.trans+=m.trans; });
-  lastData={months:monthsToShow,total,year:currentYear,shift};
-
-  document.getElementById('rTitle').textContent = currentTab==='pl'?'PROFIT & LOSS - ODOO STYLE':currentTab==='bs'?'BALANCE SHEET':currentTab==='cf'?'CASH FLOW STATEMENT':currentTab==='aged'?'AGED RECEIVABLE / PAYABLE':currentTab==='sales'?'SALES BY MONTH':'STOCK / SHORTAGE';
+  document.getElementById('rTitle').textContent = currentTab==='pl'?'PROFIT AND LOSS':currentTab==='sales'?'SALES REPORT':currentTab==='expenses'?'EXPENSES REPORT':currentTab==='stock'?'STOCK REPORT':currentTab==='debts'?'DEBTS AND CASH FLOW':'FULL REPORT';
 
   document.getElementById('cards').innerHTML=`<div class="grid md:grid-cols-4 gap-2 mb-3">
-    <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Total Revenue</p><p class="font-bold text-[16px] text-[#714B67]">${money(total.revenue)}</p><p class="text-[10px] text-gray-400">${usd(total.revenue)} • ${total.trans} sales</p></div>
-    <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Gross Profit</p><p class="font-bold text-[16px] text-green-700">${money(total.gross)}</p></div>
-    <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Total Expenses</p><p class="font-bold text-[16px] text-red-600">${money(total.totalExp)}</p></div>
-    <div class="card p-3 text-center bg-[#714B67] text-white"><p class="text-[11px] opacity-80">NET PROFIT</p><p class="font-bold text-[18px] text-[#C8A951]">${money(total.net)}</p><p class="text-[10px] opacity-70">${usd(total.net)}</p></div>
+    <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Revenue - ${f===t?'Today':'Period'}</p><p class="font-bold text-[16px] text-[#714B67]">${money(revenue)}</p><p class="text-[10px] text-gray-400">${usd(revenue)} - ${fSales.length} sales - ${qty} items</p></div>
+    <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Gross Profit</p><p class="font-bold text-[16px] text-green-700">${money(gross)}</p><p class="text-[10px] text-gray-400">Revenue - COGS (${money(cogs)})</p></div>
+    <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Expenses</p><p class="font-bold text-[16px] text-red-600">${money(totalExp)}</p></div>
+    <div class="card p-3 text-center bg-[#714B67] text-white"><p class="text-[11px] opacity-80">NET PROFIT</p><p class="font-bold text-[18px] text-[#C8A951]">${money(net)}</p><p class="text-[10px] opacity-70">Cash: ${money(cash)}</p></div>
   </div>`;
 
   let html='';
-  if(currentTab==='pl'){
-    html+=`<h3 class="font-bold text-[#714B67]">Profit & Loss - ${compareMode?'All Months Comparison':'Month '+selectedMonth}</h3><div class="overflow-x-auto"><table class="w-full text-[12px] mt-2"><thead><tr class="odoo-head"><th class="p-2 text-left">Account</th>${monthsToShow.map(m=>`<th class="p-2 num">${monthName(m.month)}</th>`).join('')}<th class="p-2 num">Total</th></tr></thead><tbody>
-    <tr class="border-b"><td class="p-2 font-bold">4000 - Sales Revenue</td>${monthsToShow.map(m=>`<td class="p-2 num">${money(m.revenue)}</td>`).join('')}<td class="p-2 num font-bold">${money(total.revenue)}</td></tr>
-    <tr class="border-b"><td class="p-2">5000 - Cost of Goods Sold (COGS)</td>${monthsToShow.map(m=>`<td class="p-2 num text-red-600">(${money(m.cogs)})</td>`).join('')}<td class="p-2 num font-bold text-red-600">(${money(total.cogs)})</td></tr>
-    <tr class="total-row border-b"><td class="p-2">GROSS PROFIT</td>${monthsToShow.map(m=>`<td class="p-2 num">${money(m.gross)}</td>`).join('')}<td class="p-2 num">${money(total.gross)}</td></tr>
-    <tr class="border-b"><td class="p-2">6000 - Operating Expenses</td>${monthsToShow.map(m=>`<td class="p-2 num text-red-600">(${money(m.totalExp)})</td>`).join('')}<td class="p-2 num font-bold text-red-600">(${money(total.totalExp)})</td></tr>
-    <tr class="grand-row"><td class="p-2">NET PROFIT / (LOSS)</td>${monthsToShow.map(m=>`<td class="p-2 num">${money(m.net)}</td>`).join('')}<td class="p-2 num">${money(total.net)}</td></tr>
-    <tr class="border-b"><td class="p-2 text-gray-500 text-[11px]">Qty Sold</td>${monthsToShow.map(m=>`<td class="p-2 num text-gray-500">${m.qty}</td>`).join('')}<td class="p-2 num">${total.qty}</td></tr>
-    <tr class="border-b"><td class="p-2 text-gray-500 text-[11px]">Transactions</td>${monthsToShow.map(m=>`<td class="p-2 num text-gray-500">${m.trans}</td>`).join('')}<td class="p-2 num">${total.trans}</td></tr>
-    </tbody></table></div>
-    <p class="text-[11px] text-gray-500 mt-2">Odoo Formula: Revenue - COGS = Gross Profit | Gross Profit - Expenses = Net Profit. COGS = Qty Sold × Buy Price (from gp_meds).</p>`;
-    let expByCat={};
-    monthsToShow.forEach(m=> m.fExp.forEach(e=>{ let c=e.category||e.cat||'General'; expByCat[c]=(expByCat[c]||0)+Number(e.amount||0); }));
-    html+=`<h4 class="font-bold mt-4">Expenses Breakdown by Category</h4><table class="w-full text-[12px] mt-1"><tr class="bg-gray-50"><th class="p-2 text-left">Category</th><th class="p-2 num">Amount</th><th class="p-2 num">% of Revenue</th></tr>${Object.entries(expByCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr class="border-b"><td class="p-2">${esc(c)}</td><td class="p-2 num">${money(v)}</td><td class="p-2 num">${total.revenue?((v/total.revenue)*100).toFixed(1):0}%</td></tr>`).join('')||'<tr><td colspan=3 class="p-3 text-center text-gray-400">No expenses</td></tr>'}</table>`;
+  if(currentTab==='pl'||currentTab==='all'){
+    html+=`<h3 class="font-bold text-[#714B67]">1. Profit and Loss - ${periodText}</h3><table class="w-full text-[12px] mt-2">
+    <tr class="border-b"><td class="p-2">Revenue / Sales</td><td class="p-2 num font-bold">${money(revenue)}</td></tr>
+    <tr class="border-b"><td class="p-2">Less: COGS (Qty x Buy Price)</td><td class="p-2 num text-red-600">(${money(cogs)})</td></tr>
+    <tr class="total-row border-b"><td class="p-2">Gross Profit</td><td class="p-2 num">${money(gross)}</td></tr>
+    <tr class="border-b"><td class="p-2">Less: Expenses</td><td class="p-2 num text-red-600">(${money(totalExp)})</td></tr>
+    <tr class="grand-row"><td class="p-2">NET PROFIT</td><td class="p-2 num">${money(net)}</td></tr></table>`;
   }
-  if(currentTab==='bs'){
-    let stockBuy=meds.reduce((a,m)=>a+Number(m.buy||0)*Number(m.qty||0),0);
-    let stockSell=meds.reduce((a,m)=>a+Number(m.sell||0)*Number(m.qty||0),0);
+  if(currentTab==='sales'||currentTab==='all'){
+    html+=`<h3 class="font-bold text-[#714B67] mt-4">2. Sales - ${f} to ${t}</h3><table class="w-full text-[11px] mt-2"><thead><tr class="head"><th class="p-2 text-left">Medicine</th><th>Qty</th><th class="num">Revenue</th><th class="num">COGS</th><th class="num">Profit</th></tr></thead>
+    ${Object.values(byMed).sort((a,b)=>b.revenue-a.revenue).map(m=>`<tr class="border-b"><td class="p-2 font-bold">${esc(m.name)}</td><td class="p-2 text-center">${m.qty}</td><td class="p-2 num">${money(m.revenue)}</td><td class="p-2 num">${money(m.cost)}</td><td class="p-2 num text-green-700 font-bold">${money(m.profit)}</td></tr>`).join('')||'<tr><td colspan=5 class="p-3 text-center text-gray-400">No sales in this date range. Try another date.</td></tr>'}</table>
+    <p class="text-[11px] text-gray-500 mt-1">Sales Transactions: ${fSales.length} | Total Items: ${qty}</p>`;
+  }
+  if(currentTab==='expenses'||currentTab==='all'){
+    html+=`<h3 class="font-bold text-[#714B67] mt-4">3. Expenses - ${f} to ${t}</h3><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Date</th><th class="p-2 text-left">Title</th><th>Category</th><th class="num">Amount</th></tr></thead>
+    ${fExp.map(e=>`<tr class="border-b"><td class="p-2">${e.date}</td><td class="p-2 font-bold">${esc(e.title)}</td><td class="p-2 text-center">${esc(e.category||e.cat||'General')}</td><td class="p-2 num text-red-600">${money(e.amount)}</td></tr>`).join('')||'<tr><td colspan=4 class="p-3 text-center text-gray-400">No expenses in this date range.</td></tr>'}</table><p class="font-bold mt-1">Total Expenses: ${money(totalExp)}</p>`;
+  }
+  if(currentTab==='stock'||currentTab==='all'){
+    let daysLeft=(exp)=>{ if(!exp) return 9999; let t2=new Date(); t2.setHours(0,0,0,0); return Math.ceil((new Date(exp)-t2)/86400000); };
+    html+=`<h3 class="font-bold text-[#714B67] mt-4">4. Stock - Current Stock (as of ${t})</h3><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty</th><th>Buy $</th><th>Sell $</th><th class="num">Value at Cost</th><th>Status</th></tr></thead>
+    ${meds.map(m=>{ let d=daysLeft(m.expiry); return `<tr class="border-b ${d<0?'bg-red-50':d<=60?'bg-orange-50':''}"><td class="p-2 font-bold">${esc(m.name)}</td><td class="p-2 text-center ${m.qty<=5?'text-red-600 font-bold':''}">${m.qty}</td><td class="p-2 text-center">$${m.cost}</td><td class="p-2 text-center">$${m.salesPrice}</td><td class="p-2 num">${money(m.buy*m.qty)}</td><td class="p-2 text-center font-bold ${d<0?'text-red-700':m.qty<=5?'text-red-600':'text-green-700'}">${d<0?'EXPIRED':m.qty===0?'OUT OF STOCK':m.qty<=5?'LOW STOCK':d<=60?'EXPIRING 60D':'OK'}</td></tr>`}).join('')}</table>
+    <p class="mt-2 font-bold">Stock at Cost: ${money(stockBuy)} | At Retail: ${money(stockSell)}</p>`;
+  }
+  if(currentTab==='debts'||currentTab==='all'){
     let recBal=debts.filter(d=>d.type==='receivable').reduce((a,d)=>a+Number(d.amount||0)-Number(d.paid||0),0);
     let payBal=debts.filter(d=>d.type==='payable').reduce((a,d)=>a+Number(d.amount||0)-Number(d.paid||0),0);
-    let cashBal=total.cash;
-    let totalAssets=stockBuy+recBal+cashBal;
-    let totalLiab=payBal;
-    let equity=totalAssets-totalLiab;
-    html+=`<h3 class="font-bold text-[#714B67]">Balance Sheet - As of ${compareMode?'Dec '+currentYear:monthName(selectedMonth)+' '+currentYear}</h3>
-    <div class="grid md:grid-cols-2 gap-3 mt-2">
-    <table class="w-full text-[12px]"><thead><tr class="odoo-head2"><th class="p-2 text-left" colspan=2>ASSETS</th></tr></thead>
-    <tr class="border-b"><td class="p-2">1000 - Cash & Bank (Net Cash from Sales)</td><td class="p-2 num">${money(cashBal)}</td></tr>
-    <tr class="border-b"><td class="p-2">1200 - Accounts Receivable (Money to Collect)</td><td class="p-2 num">${money(recBal)}</td></tr>
-    <tr class="border-b"><td class="p-2">1300 - Inventory - Stock at Cost</td><td class="p-2 num">${money(stockBuy)}</td></tr>
-    <tr class="border-b"><td class="p-2 text-gray-500 text-[11px]">Inventory at Retail Price (for info)</td><td class="p-2 num text-gray-500">${money(stockSell)}</td></tr>
-    <tr class="total-row"><td class="p-2">TOTAL ASSETS</td><td class="p-2 num">${money(totalAssets)}</td></tr></table>
-    <table class="w-full text-[12px]"><thead><tr class="bg-[#C8A951]"><th class="p-2 text-left" colspan=2>LIABILITIES + EQUITY</th></tr></thead>
-    <tr class="border-b"><td class="p-2">2000 - Accounts Payable (Money to Pay)</td><td class="p-2 num">${money(payBal)}</td></tr>
-    <tr class="border-b"><td class="p-2">3000 - Retained Earnings / Net Profit (${currentYear})</td><td class="p-2 num">${money(total.net)}</td></tr>
-    <tr class="border-b"><td class="p-2">3100 - Owner Equity (Assets - Liabilities - Profit)</td><td class="p-2 num">${money(equity-total.net)}</td></tr>
-    <tr class="total-row"><td class="p-2">TOTAL LIABILITIES + EQUITY</td><td class="p-2 num">${money(totalLiab+total.net+(equity-total.net))}</td></tr></table>
-    </div><p class="text-[11px] text-gray-500 mt-2">Odoo Check: Total Assets must = Total Liabilities + Equity.</p>`;
-  }
-  if(currentTab==='cf'){
-    html+=`<h3 class="font-bold text-[#714B67]">Cash Flow Statement</h3><table class="w-full text-[12px] mt-2">
-    <tr class="border-b"><td class="p-2">Cash In - Sales Revenue</td><td class="p-2 num">${money(total.revenue)}</td></tr>
-    <tr class="border-b"><td class="p-2">Cash In - Receivable Collected</td><td class="p-2 num">${money(monthsToShow.reduce((a,m)=>a+m.rec,0))}</td></tr>
-    <tr class="border-b"><td class="p-2">Cash Out - Expenses Paid</td><td class="p-2 num text-red-600">(${money(total.totalExp)})</td></tr>
-    <tr class="border-b"><td class="p-2">Cash Out - Payable Paid</td><td class="p-2 num text-red-600">(${money(monthsToShow.reduce((a,m)=>a+m.pay,0))})</td></tr>
-    <tr class="grand-row"><td class="p-2">NET CASH FLOW</td><td class="p-2 num">${money(total.cash)}</td></tr></table>`;
-  }
-  if(currentTab==='aged'){
-    let today=new Date(); today.setHours(0,0,0,0);
-    function ageBucket(d){ if(!d) return '90+'; let diff=Math.ceil((today-new Date(d))/86400000); if(diff<=30) return '0-30'; if(diff<=60) return '31-60'; if(diff<=90) return '61-90'; return '90+'; }
-    let buckets={'0-30':{rec:0,pay:0},'31-60':{rec:0,pay:0},'61-90':{rec:0,pay:0},'90+':{rec:0,pay:0}};
-    debts.forEach(d=>{ let bal=Number(d.amount||0)-Number(d.paid||0); let b=ageBucket(d.date); if(d.type==='receivable') buckets[b].rec+=bal; else buckets[b].pay+=bal; });
-    html+=`<h3 class="font-bold text-[#714B67]">Aged Receivable / Payable - Like Odoo</h3><table class="w-full text-[12px] mt-2"><thead><tr class="odoo-head"><th class="p-2 text-left">Age</th><th class="p-2 num">Receivable</th><th class="p-2 num">Payable</th></tr></thead>
-    ${Object.entries(buckets).map(([k,v])=>`<tr class="border-b"><td class="p-2 font-bold">${k} Days</td><td class="p-2 num text-blue-700">${money(v.rec)}</td><td class="p-2 num text-red-600">${money(v.pay)}</td></tr>`).join('')}
-    <tr class="total-row"><td class="p-2">TOTAL BALANCE</td><td class="p-2 num">${money(Object.values(buckets).reduce((a,v)=>a+v.rec,0))}</td><td class="p-2 num">${money(Object.values(buckets).reduce((a,v)=>a+v.pay,0))}</td></tr></table>
-    <h4 class="font-bold mt-4">Detail - All Debts</h4><table class="w-full text-[11px] mt-1"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Date / Party</th><th>Type</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Balance</th><th>Age</th></tr></thead>
-    ${debts.map(d=>{ let bal=Number(d.amount||0)-Number(d.paid||0); return `<tr class="border-b"><td class="p-2 font-bold">${esc(d.party||d.name||'')} - ${d.date||''}</td><td class="p-2 text-center">${d.type}</td><td class="p-2 num">${money(d.amount)}</td><td class="p-2 num">${money(d.paid)}</td><td class="p-2 num font-bold">${money(bal)}</td><td class="p-2 text-center">${ageBucket(d.date)} days</td></tr>`}).join('')||'<tr><td colspan=6 class="p-3 text-center text-gray-400">No debts</td></tr>'}</table>`;
-  }
-  if(currentTab==='sales'){
-    html+=`<h3 class="font-bold text-[#714B67]">Sales by Medicine</h3><table class="w-full text-[12px] mt-2"><thead><tr class="odoo-head"><th class="p-2 text-left">Medicine</th><th class="num">Qty</th><th class="num">Revenue</th><th class="num">COGS</th><th class="num">Profit</th><th class="num">Margin %</th></tr></thead>
-    ${(()=>{ let agg={}; monthsToShow.forEach(m=> Object.values(m.byMed).forEach(x=>{ if(!agg[x.name]) agg[x.name]={...x}; else {agg[x.name].qty+=x.qty; agg[x.name].revenue+=x.revenue; agg[x.name].profit+=x.profit;} })); return Object.values(agg).sort((a,b)=>b.revenue-a.revenue).map(x=>`<tr class="border-b"><td class="p-2 font-bold">${esc(x.name)}</td><td class="p-2 num">${x.qty}</td><td class="p-2 num">${money(x.revenue)}</td><td class="p-2 num">${money(x.revenue-x.profit)}</td><td class="p-2 num text-green-700 font-bold">${money(x.profit)}</td><td class="p-2 num">${x.revenue?((x.profit/x.revenue)*100).toFixed(1):0}%</td></tr>`).join('')||'<tr><td colspan=6 class="p-3 text-center text-gray-400">No sales</td></tr>'; })()}</table>`;
-  }
-  if(currentTab==='stock'){
-    let daysLeft=(exp)=>{ if(!exp) return 9999; let t=new Date(); t.setHours(0,0,0,0); return Math.ceil((new Date(exp)-t)/86400000); };
-    html+=`<h3 class="font-bold text-[#714B67]">Stock Report - Valuation & Shortage</h3><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty</th><th>Buy $</th><th>Sell $</th><th class="num">Value at Cost</th><th>Expiry</th><th>Status</th></tr></thead>
-    ${meds.map(m=>{ let d=daysLeft(m.expiry); return `<tr class="border-b ${d<0?'bg-red-50':d<=60?'bg-orange-50':''}"><td class="p-2 font-bold">${esc(m.name)}</td><td class="p-2 text-center ${m.qty<=5?'text-red-600 font-bold':''}">${m.qty}</td><td class="p-2 text-center">$${m.cost}</td><td class="p-2 text-center">$${m.salesPrice}</td><td class="p-2 num">${money(m.buy*m.qty)}</td><td class="p-2 text-center">${m.expiry||'-'} (${d===9999?'-':d+'d'})</td><td class="p-2 text-center font-bold ${d<0?'text-red-700':m.qty<=5?'text-red-600':'text-green-700'}">${d<0?'EXPIRED':m.qty===0?'OUT OF STOCK':m.qty<=5?'LOW STOCK':d<=60?'EXPIRING ≤60d':'OK'}</td></tr>`}).join('')}</table>
-    <p class="mt-2 font-bold">Total Stock at Cost: ${money(meds.reduce((a,m)=>a+m.buy*m.qty,0))} | At Retail: ${money(meds.reduce((a,m)=>a+m.sell*m.qty,0))}</p>`;
+    html+=`<h3 class="font-bold text-[#714B67] mt-4">5. Debts and Cash Flow - ${f} to ${t}</h3>
+    <p class="text-[12px]">Receivable Collected in period: <b>${money(rec)}</b> | Payable Paid in period: <b>${money(pay)}</b></p>
+    <p class="text-[12px] font-bold">Net Cash = Revenue (${money(revenue)}) - Expenses (${money(totalExp)}) + Receivable (${money(rec)}) - Payable (${money(pay)}) = ${money(cash)}</p>
+    <p class="text-[12px]">Total Receivable Balance (to collect): ${money(recBal)} | Total Payable Balance (to pay): ${money(payBal)}</p>`;
   }
   document.getElementById('content').innerHTML=html;
 }
 
-// ===== PDF / PRINT - CLEAN PAGE - NO LIBRARY - WITH LOGO =====
-async function printClean(){
-  let logo = '';
-  try{
-    let r = await fetch('logo.png'); let b = await r.blob();
-    logo = await new Promise(res=>{ let fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(b); });
-  }catch(e){}
-  let title = document.getElementById('rTitle').textContent;
-  let period = document.getElementById('rPeriod').textContent;
-  let w = window.open('', '_blank');
-  if(!w){ alert('Please allow popups for this site, then try again. Or open link in Chrome.'); return; }
-  w.document.write(`
-    <html><head><title>${title} - The Grace Pharmacy</title>
-    <style>
-      body{font-family:Arial,sans-serif;padding:20px;color:#222}
-      table{width:100%;border-collapse:collapse;margin-top:10px}
-      th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:12px}
-      th{background:#714B67;color:#fff}
-      .header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #714B67;padding-bottom:10px}
-      .header img{width:65px;height:65px;object-fit:contain}
-      .header h1{margin:0;color:#714B67;font-size:22px}
-      .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px}
-      .footer{margin-top:30px;display:flex;justify-content:space-between;border-top:1px solid #ddd;padding-top:10px;font-size:12px}
-      @media print{ body{padding:0} }
-    </style></head>
-    <body>
-      <div class="header">
-        ${logo?`<img src="${logo}">`:''}
-        <div><h1>THE GRACE PHARMACY</h1><p style="margin:0;font-size:12px">Juba, South Sudan | Official Report</p><p style="margin:0;font-size:12px">${period} | Rate: 1$ = ${rate.toLocaleString()} SSP</p></div>
-      </div>
-      <h2>${title}</h2>
-      ${document.getElementById('cards').innerHTML}
-      ${document.getElementById('content').innerHTML}
-      <div class="footer"><span>Prepared By: ______________</span><span>Accountant: ______________</span><span>Manager: ______________</span></div>
-      <p style="font-size:10px;color:#999;text-align:center;margin-top:15px">Computer generated - The Grace Pharmacy - Odoo Style</p>
-      <script>window.onload=()=>{ setTimeout(()=>window.print(), 600); }<\/script>
-    </body></html>
-  `);
+async function doPrint(){
+  if(!lastData){ alert('First choose dates and click Generate Report'); return; }
+  let logo='';
+  try{ let r=await fetch('logo.png'); let b=await r.blob(); logo=await new Promise(res=>{ let fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(b); }); }catch(e){}
+  let title=document.getElementById('rTitle').textContent;
+  let period=document.getElementById('rPeriod').textContent;
+  let w=window.open('','_blank');
+  if(!w){ alert('Allow popups, or open link in Chrome'); return; }
+  w.document.write(`<html><head><title>${title} - The Grace Pharmacy</title><style>
+    body{font-family:Arial,sans-serif;padding:20px;color:#222} table{width:100%;border-collapse:collapse;margin-top:10px}
+    th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:12px} th{background:#714B67;color:#fff}
+    .header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #714B67;padding-bottom:10px}
+    .header img{width:65px;height:65px;object-fit:contain} .header h1{margin:0;color:#714B67;font-size:22px}
+    .footer{margin-top:30px;display:flex;justify-content:space-between;border-top:1px solid #ddd;padding-top:10px;font-size:12px}
+    @media print{ body{padding:0} }</style></head><body>
+    <div class="header">${logo?`<img src="${logo}">`:''}<div><h1>THE GRACE PHARMACY</h1><p style="margin:0;font-size:12px">Juba, South Sudan | Official Report</p><p style="margin:0;font-size:12px">${period} | Rate: 1$ = ${rate.toLocaleString()} SSP</p></div></div>
+    <h2>${title}</h2>${document.getElementById('cards').innerHTML}${document.getElementById('content').innerHTML}
+    <div class="footer"><span>Prepared By: ______________</span><span>Accountant: ______________</span><span>Manager: ______________</span></div>
+    <script>window.onload=()=>{ setTimeout(()=>window.print(),600); }<\/script></body></html>`);
   w.document.close();
 }
-
 function exportExcel(){
-  if(!lastData) return alert('Generate first');
-  let rows=[{Account:'Revenue',...Object.fromEntries(lastData.months.map(m=>[monthName(m.month),m.revenue]))},
-    {Account:'COGS',...Object.fromEntries(lastData.months.map(m=>[monthName(m.month),m.cogs]))},
-    {Account:'Gross Profit',...Object.fromEntries(lastData.months.map(m=>[monthName(m.month),m.gross]))},
-    {Account:'Expenses',...Object.fromEntries(lastData.months.map(m=>[monthName(m.month),m.totalExp]))},
-    {Account:'NET PROFIT',...Object.fromEntries(lastData.months.map(m=>[monthName(m.month),m.net]))}];
-  let ws=XLSX.utils.json_to_sheet(rows); let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Odoo P&L');
-  XLSX.writeFile(wb,`Grace_Odoo_Report_${lastData.year}.xlsx`);
+  if(!lastData) return alert('Generate report first');
+  let ws=XLSX.utils.json_to_sheet([{Period:lastData.f+' to '+lastData.t, Revenue:lastData.revenue, COGS:lastData.cogs, Gross:lastData.gross, Expenses:lastData.totalExp, Net_Profit:lastData.net, Net_Cash:lastData.cash}]);
+  let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Report');
+  XLSX.writeFile(wb,`Grace_Report_${lastData.f}_to_${lastData.t}.xlsx`);
 }
-render();
+let _today=new Date();
+fromEl.value=new Date(_today.getFullYear(), _today.getMonth(), 1).toISOString().slice(0,10);
+toEl.value=_today.toISOString().slice(0,10);
+showReport();
 </script>
 </body>
 </html>
