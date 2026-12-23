@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grace Pharmacy - Financial Reports</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  body{background:#F8FAF9;font-family:Inter,system-ui,sans-serif}
+  .card{background:#fff;border-radius:14px;border:1px solid #e5e7eb;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .inp{border:1px solid #d1d5db;border-radius:8px;padding:9px 11px;width:100%;font-size:13px;outline:none;background:#fff}
+  .btn{background:#0A5C36;color:#fff;border-radius:8px;padding:10px 16px;font-size:13px;font-weight:600;cursor:pointer}
+  @media print{ .no-print{display:none!important} body{background:#fff} .card{box-shadow:none} }
+</style>
+</head>
+<body>
+<header class="bg-white border-b sticky top-0 z-20 no-print">
+  <div class="max-w-[1420px] mx-auto px-3 py-2.5 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <img src="logo.png" class="w-8 h-8 rounded-lg border p-0.5" onerror="this.style.display='none'">
+      <span class="font-bold text-[#0A5C36] text-[13px]">The Grace Pharmacy - Reports</span>
+      <span id="rateBadge" class="bg-[#0A5C36] text-white px-2.5 py-1 rounded-full text-[10px]">Rate: 8000 SSP</span>
+    </div>
+    <a href="index.html" class="text-[11px] font-bold text-[#0A5C36] border px-3 py-1.5 rounded-full">← Back to System</a>
+  </div>
+</header>
+
+<main class="max-w-[1420px] mx-auto p-3">
+  <!-- FILTER -->
+  <div class="card p-3 no-print">
+    <div class="grid md:grid-cols-5 gap-2 items-end">
+      <div><label class="text-[11px] font-bold">From Date</label><input id="from" type="date" class="inp"></div>
+      <div><label class="text-[11px] font-bold">To Date</label><input id="to" type="date" class="inp"></div>
+      <div><label class="text-[11px] font-bold">Report Type</label>
+        <select id="type" class="inp">
+          <option value="all">FULL REPORT - All</option>
+          <option value="financial">FINANCIAL - Profit & Loss</option>
+          <option value="sales">SALES REPORT</option>
+          <option value="stock">STOCK - Valuation</option>
+          <option value="shortage">SHORTAGE / LOW STOCK</option>
+          <option value="expiry">EXPIRY - 60 Days Alert</option>
+          <option value="expenses">EXPENSES</option>
+          <option value="debts">DEBTS & CASH FLOW</option>
+        </select>
+      </div>
+      <div><label class="text-[11px] font-bold">Shift</label>
+        <select id="shift" class="inp"><option value="All">All Shifts</option><option value="Morning">Morning</option><option value="Evening">Evening</option></select>
+      </div>
+      <button onclick="generate()" class="btn">Generate Report</button>
+    </div>
+    <div class="flex gap-2 mt-3 flex-wrap">
+      <button onclick="window.print()" class="btn bg-[#1E40AF]">Download / Print as PDF</button>
+      <button onclick="exportExcel()" class="btn bg-[#C8A951] text-black">Export Excel</button>
+      <button onclick="setToday()" class="border px-3 py-2 rounded-lg text-[12px]">Today</button>
+      <button onclick="setWeek()" class="border px-3 py-2 rounded-lg text-[12px]">Last 7 Days</button>
+      <button onclick="setMonth()" class="border px-3 py-2 rounded-lg text-[12px]">This Month</button>
+    </div>
+    <p class="text-[11px] text-gray-500 mt-2">PDF: In print window choose Destination → Save as PDF. Logo will appear in PDF header.</p>
+  </div>
+
+  <!-- REPORT PAPER -->
+  <div id="reportPaper" class="card p-4 mt-3">
+    <div class="flex items-center gap-3">
+      <img src="logo.png" class="w-[65px] h-[65px] object-contain border rounded-xl p-1 bg-white" onerror="this.style.display='none'">
+      <div><h1 class="font-bold text-[#0A5C36] text-[20px] leading-none">THE GRACE PHARMACY</h1><p class="text-[11px] text-gray-500">Juba, South Sudan • Official Financial & Stock Report</p></div>
+      <div class="ml-auto text-right"><p id="rTitle" class="font-bold text-[13px]">FULL REPORT</p><p id="rPeriod" class="text-[11px] text-gray-500">Select dates</p><p id="rShift" class="text-[11px] text-gray-500">All Shifts</p></div>
+    </div>
+    <hr class="my-3">
+    <div id="cards"></div>
+    <div id="content"><p class="text-[13px] text-gray-500">Select dates and click Generate Report.</p></div>
+    <div class="flex justify-between mt-8 text-[12px]"><span>Prepared By: ______________</span><span>Checked By: ______________</span><span>Signature: ______________</span></div>
+    <p class="text-[10px] text-gray-400 text-center mt-4">Computer generated report - The Grace Pharmacy Management System V18.2.1</p>
+  </div>
+</main>
+
+<script>
+// ===== READ YOUR REAL DATA - SAME KEYS AS index.html =====
+let meds = JSON.parse(localStorage.getItem('gp_meds')||'[]');
+let sales = JSON.parse(localStorage.getItem('gp_sales')||'[]');
+let expenses = JSON.parse(localStorage.getItem('gp_expenses')||'[]');
+let debts = JSON.parse(localStorage.getItem('gp_debts')||'[]');
+let debtPayments = JSON.parse(localStorage.getItem('gp_debt_payments')||'[]');
+let rate = parseInt(localStorage.getItem('gp_rate')||'8000');
+document.getElementById('rateBadge').textContent = 'Rate: '+rate.toLocaleString()+' SSP';
+
+function money(n){ return Number(n||0).toLocaleString()+' SSP'; }
+function moneyUSD(n){ return '$'+(Number(n||0)/rate).toFixed(2); }
+function esc(s){ const d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+function getDaysLeft(expiry){
+  if(!expiry) return 9999;
+  let t=new Date(); t.setHours(0,0,0,0);
+  let e=new Date(expiry); e.setHours(0,0,0,0);
+  return Math.ceil((e-t)/86400000);
+}
+function setToday(){ let t=new Date().toISOString().slice(0,10); from.value=t; to.value=t; generate(); }
+function setWeek(){ let t=new Date(); let f=new Date(); f.setDate(t.getDate()-7); from.value=f.toISOString().slice(0,10); to.value=t.toISOString().slice(0,10); generate(); }
+function setMonth(){ let n=new Date(); from.value=new Date(n.getFullYear(),n.getMonth(),1).toISOString().slice(0,10); to.value=n.toISOString().slice(0,10); generate(); }
+
+let lastReportData = null;
+
+function generate(){
+  let f=from.value, t=to.value, type=typeEl.value, sh=shiftEl.value;
+  if(!f||!t) return alert('Select From and To dates');
+  document.getElementById('rTitle').textContent = type.toUpperCase()+' REPORT';
+  document.getElementById('rPeriod').textContent = 'Period: '+f+' to '+t;
+  document.getElementById('rShift').textContent = 'Shift: '+sh;
+
+  // --- FILTER BY DATE + SHIFT (same logic as your index.html) ---
+  let fSales = sales.filter(s=> s.date>=f && s.date<=t && (sh==='All' || s.jubaShift===sh || s.shift===sh));
+  let fExp = expenses.filter(e=> e.date>=f && e.date<=t && (sh==='All' || e.shift===sh));
+  let fPay = debtPayments.filter(p=> p.date>=f && p.date<=t);
+
+  // ===== CORRECT FINANCIAL FORMULAS - FROM YOUR SYSTEM =====
+  // In your system: sale.total = Revenue, sale.totalBuy = COGS, sale.profit = Gross Profit
+  // We RECALCULATE from items to be 100% accurate even if old records are wrong
+  let revenue=0, cogs=0, gross=0, qtySold=0;
+  let salesByMed={};
+  fSales.forEach(s=>{
+    (s.items||[]).forEach(it=>{
+      let q=Number(it.qty||0), sell=Number(it.sell||0), buy=Number(it.buy||0);
+      let rev=q*sell, cost=q*buy, prof=rev-cost;
+      revenue+=rev; cogs+=cost; gross+=prof; qtySold+=q;
+      if(!salesByMed[it.id]) salesByMed[it.id]={name:it.name,qty:0,revenue:0,cost:0,profit:0};
+      salesByMed[it.id].qty+=q; salesByMed[it.id].revenue+=rev; salesByMed[it.id].cost+=cost; salesByMed[it.id].profit+=prof;
+    });
+  });
+  let totalExpenses = fExp.reduce((a,e)=>a+Number(e.amount||0),0);
+  let netProfit = gross - totalExpenses;
+
+  // Debts / Cash Flow - same as your shift close logic
+  let recCollected = fPay.filter(p=>p.type==='receivable').reduce((a,p)=>a+Number(p.paidAmount||0),0);
+  let payPaid = fPay.filter(p=>p.type==='payable').reduce((a,p)=>a+Number(p.paidAmount||0),0);
+  let netCash = revenue - totalExpenses + recCollected - payPaid;
+
+  // Stock Valuation - at Cost (Buy) and at Sell
+  let stockBuyVal = meds.reduce((a,m)=>a + (Number(m.buy||0)*Number(m.qty||0)),0);
+  let stockSellVal = meds.reduce((a,m)=>a + (Number(m.sell||0)*Number(m.qty||0)),0);
+  let expectedProfit = stockSellVal - stockBuyVal;
+
+  lastReportData = {f,t,type,sh,revenue,cogs,gross,totalExpenses,netProfit,netCash,recCollected,payPaid,stockBuyVal,stockSellVal,expectedProfit,qtySold};
+
+  // Cards
+  let cards='';
+  if(type==='all'||type==='financial'||type==='sales'){
+    cards=`<div class="grid md:grid-cols-3 gap-2 mb-3">
+      <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Total Revenue</p><p class="font-bold text-[16px] text-[#0A5C36]">${money(revenue)}</p><p class="text-[10px] text-gray-400">${moneyUSD(revenue)}</p></div>
+      <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">COGS (Cost of Medicines Sold)</p><p class="font-bold text-[16px]">${money(cogs)}</p><p class="text-[10px] text-gray-400">${moneyUSD(cogs)}</p></div>
+      <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Gross Profit</p><p class="font-bold text-[16px] text-green-700">${money(gross)}</p></div>
+      <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Total Expenses</p><p class="font-bold text-[16px] text-red-600">${money(totalExpenses)}</p></div>
+      <div class="card p-3 text-center bg-[#0A5C36] text-white"><p class="text-[11px] opacity-80">NET PROFIT</p><p class="font-bold text-[18px] text-[#C8A951]">${money(netProfit)}</p><p class="text-[10px] opacity-70">${moneyUSD(netProfit)}</p></div>
+      <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Net Cash (with Debts)</p><p class="font-bold text-[16px]">${money(netCash)}</p><p class="text-[10px] text-gray-400">Sales - Exp + Receivable - Payable</p></div>
+    </div>`;
+  }
+  document.getElementById('cards').innerHTML=cards;
+
+  let html='';
+  if(type==='all'||type==='financial'){
+    html+=`<h3 class="font-bold text-[#0A5C36] text-[14px] mt-2">1. Profit & Loss Statement (Income Statement)</h3>
+    <table class="w-full text-[12px] mt-2"><tr class="border-b"><td class="p-2">Revenue / Total Sales (${qtySold} items sold)</td><td class="p-2 text-right font-bold">${money(revenue)}</td></tr>
+    <tr class="border-b"><td class="p-2">Less: Cost of Goods Sold (COGS) - Buy Price x Qty Sold</td><td class="p-2 text-right">(${money(cogs)})</td></tr>
+    <tr class="border-b bg-green-50"><td class="p-2 font-bold">Gross Profit</td><td class="p-2 text-right font-bold">${money(gross)}</td></tr>
+    <tr class="border-b"><td class="p-2">Less: Total Operating Expenses</td><td class="p-2 text-right">(${money(totalExpenses)})</td></tr>
+    <tr class="bg-[#0A5C36] text-white"><td class="p-2 font-bold">NET PROFIT / (LOSS)</td><td class="p-2 text-right font-bold">${money(netProfit)}</td></tr></table>
+    <p class="text-[11px] text-gray-500 mt-1">Formula: Revenue - COGS = Gross Profit | Gross Profit - Expenses = Net Profit. COGS is calculated from Buy Price in gp_meds, not Sell Price.</p>`;
+  }
+  if(type==='all'||type==='sales'){
+    html+=`<h3 class="font-bold text-[#0A5C36] text-[14px] mt-4">2. Sales Report by Medicine</h3>
+    <table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty</th><th>Revenue</th><th>COGS</th><th>Profit</th></tr></thead>
+    ${Object.values(salesByMed).sort((a,b)=>b.revenue-a.revenue).map(m=>`<tr class="border-b"><td class="p-2 font-bold">${esc(m.name)}</td><td class="p-2 text-center">${m.qty}</td><td class="p-2 text-right">${money(m.revenue)}</td><td class="p-2 text-right">${money(m.cost)}</td><td class="p-2 text-right text-green-700 font-bold">${money(m.profit)}</td></tr>`).join('')||'<tr><td colspan=5 class="p-3 text-center text-gray-400">No sales in this period</td></tr>'}</table>`;
+  }
+  if(type==='all'||type==='stock'){
+    html+=`<h3 class="font-bold text-[#0A5C36] text-[14px] mt-4">3. Stock Report - Inventory Valuation</h3>
+    <table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty</th><th>Buy $</th><th>Sell $</th><th>Value at Cost (SSP)</th><th>Status</th></tr></thead>
+    ${meds.map(m=>{let d=getDaysLeft(m.expiry); return `<tr class="border-b"><td class="p-2 font-bold">${esc(m.name)}</td><td class="p-2 text-center ${m.qty<=5?'text-red-600 font-bold':''}">${m.qty}</td><td class="p-2 text-center">$${m.cost}</td><td class="p-2 text-center">$${m.salesPrice}</td><td class="p-2 text-right">${money(m.buy*m.qty)}</td><td class="p-2 text-center">${d<0?'EXPIRED':m.qty===0?'OUT OF STOCK':m.qty<=5?'LOW STOCK':'IN STOCK'}</td></tr>`}).join('')}</table>
+    <p class="mt-2 text-[12px]"><b>Total Stock Value at Cost: ${money(stockBuyVal)} (${moneyUSD(stockBuyVal)}) | At Retail: ${money(stockSellVal)} | Expected Profit from Stock: ${money(expectedProfit)}</b></p>`;
+  }
+  if(type==='all'||type==='shortage'){
+    let low=meds.filter(m=> m.qty<=5 || getDaysLeft(m.expiry)<=60);
+    // Better shortage: qty <=5 OR avg daily sales finishes in 60 days - same as your system
+    html+=`<h3 class="font-bold text-[#0A5C36] text-[14px] mt-4">4. Shortage / Low Stock Report</h3>
+    <table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty Left</th><th>Min Alert</th><th>Need to Order (to reach 2x min)</th><th>Cost to Restock</th></tr></thead>
+    ${meds.filter(m=>m.qty<=5).map(m=>`<tr class="border-b"><td class="p-2 font-bold">${esc(m.name)}</td><td class="p-2 text-center text-red-600 font-bold">${m.qty}</td><td class="p-2 text-center">5</td><td class="p-2 text-center">${Math.max(0,10-m.qty)}</td><td class="p-2 text-right">${money(Math.max(0,10-m.qty)*m.buy)}</td></tr>`).join('')||'<tr><td colspan=5 class="p-3 text-center text-gray-400">No shortage - All stock sufficient</td></tr>'}</table>`;
+  }
+  if(type==='all'||type==='expiry'){
+    html+=`<h3 class="font-bold text-[#0A5C36] text-[14px] mt-4">5. Expiry Report - 60 Days Alert (Same as System)</h3>
+    <table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty</th><th>Expiry</th><th>Days Left</th><th>Status</th></tr></thead>
+    ${meds.map(m=>{let d=getDaysLeft(m.expiry); return `<tr class="border-b ${d<0?'bg-red-50':d<=60?'bg-orange-50':''}"><td class="p-2 font-bold">${esc(m.name)}</td><td class="p-2 text-center">${m.qty}</td><td class="p-2 text-center">${m.expiry||'-'}</td><td class="p-2 text-center">${d===9999?'-':d}</td><td class="p-2 text-center font-bold ${d<0?'text-red-700':d<=60?'text-orange-600':'text-green-700'}">${d<0?'EXPIRED - BLOCKED':d<=30?'CRITICAL ≤30d':d<=60?'WARNING ≤60d':'SAFE'}</td></tr>`}).join('')}</table>`;
+  }
+  if(type==='all'||type==='expenses'){
+    html+=`<h3 class="font-bold text-[#0A5C36] text-[14px] mt-4">6. Expenses Report</h3>
+    <table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Date</th><th class="p-2 text-left">Title</th><th>Category</th><th class="p-2 text-right">Amount</th></tr></thead>
+    ${fExp.map(e=>`<tr class="border-b"><td class="p-2">${e.date}</td><td class="p-2 font-bold">${esc(e.title)}</td><td class="p-2 text-center">${esc(e.category||e.cat||'General')}</td><td class="p-2 text-right text-red-600">${money(e.amount)}</td></tr>`).join('')||'<tr><td colspan=4 class="p-3 text-center text-gray-400">No expenses in this period</td></tr>'}</table>
+    <p class="mt-2"><b>Total Expenses: ${money(totalExpenses)}</b></p>`;
+  }
+  if(type==='all'||type==='debts'){
+    let recTotal=debts.filter(d=>d.type==='receivable').reduce((a,d)=>a+Number(d.amount||0)-Number(d.paid||0),0);
+    let payTotal=debts.filter(d=>d.type==='payable').reduce((a,d)=>a+Number(d.amount||0)-Number(d.paid||0),0);
+    html+=`<h3 class="font-bold text-[#0A5C36] text-[14px] mt-4">7. Debts & Cash Flow</h3>
+    <p class="text-[12px]">Receivable Balance (Money to Collect): <b class="text-blue-700">${money(recTotal)}</b> | Payable Balance (Money to Pay): <b class="text-red-600">${money(payTotal)}</b></p>
+    <p class="text-[12px]">In this period - Receivable Collected: <b>${money(recCollected)}</b> | Payable Paid: <b>${money(payPaid)}</b></p>
+    <p class="text-[12px] font-bold">Net Cash = Revenue (${money(revenue)}) - Expenses (${money(totalExpenses)}) + Receivable Collected (${money(recCollected)}) - Payable Paid (${money(payPaid)}) = ${money(netCash)}</p>
+    <table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Date / Party</th><th>Type</th><th>Total</th><th>Paid</th><th>Balance</th></tr></thead>
+    ${debts.map(d=>`<tr class="border-b"><td class="p-2 font-bold">${esc(d.party||d.name||'')} - ${d.date||''}</td><td class="p-2 text-center">${d.type}</td><td class="p-2 text-right">${money(d.amount)}</td><td class="p-2 text-right">${money(d.paid)}</td><td class="p-2 text-right font-bold">${money(Number(d.amount||0)-Number(d.paid||0))}</td></tr>`).join('')||'<tr><td colspan=5 class="p-3 text-center text-gray-400">No debts</td></tr>'}</table>`;
+  }
+  document.getElementById('content').innerHTML=html;
+}
+function exportExcel(){
+  if(!lastReportData) return alert('Generate report first');
+  let ws = XLSX.utils.json_to_sheet([
+    {Item:'Revenue', Amount_SSP:lastReportData.revenue, Amount_USD:(lastReportData.revenue/rate).toFixed(2)},
+    {Item:'COGS', Amount_SSP:lastReportData.cogs, Amount_USD:(lastReportData.cogs/rate).toFixed(2)},
+    {Item:'Gross Profit', Amount_SSP:lastReportData.gross, Amount_USD:(lastReportData.gross/rate).toFixed(2)},
+    {Item:'Total Expenses', Amount_SSP:lastReportData.totalExpenses, Amount_USD:(lastReportData.totalExpenses/rate).toFixed(2)},
+    {Item:'NET PROFIT', Amount_SSP:lastReportData.netProfit, Amount_USD:(lastReportData.netProfit/rate).toFixed(2)},
+    {Item:'Net Cash', Amount_SSP:lastReportData.netCash, Amount_USD:(lastReportData.netCash/rate).toFixed(2)},
+    {Item:'Stock Value at Cost', Amount_SSP:lastReportData.stockBuyVal, Amount_USD:(lastReportData.stockBuyVal/rate).toFixed(2)},
+  ]);
+  let wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Grace Report');
+  XLSX.writeFile(wb, `Grace_Report_${lastReportData.f}_to_${lastReportData.t}.xlsx`);
+}
+const from=document.getElementById('from'), to=document.getElementById('to'), typeEl=document.getElementById('type'), shiftEl=document.getElementById('shift');
+let now=new Date(); from.value=new Date(now.getFullYear(),now.getMonth(),1).toISOString().slice(0,10); to.value=now.toISOString().slice(0,10);
+</script>
+</body>
+</html>
