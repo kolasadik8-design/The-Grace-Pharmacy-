@@ -1,8 +1,9 @@
 // The Grace Pharmacy - Service Worker - v2
-const CACHE_NAME = 'grace-pharmacy-v2';
+const CACHE_NAME = 'grace-pharmacy-v3';
 const FILES_TO_CACHE = [
   './',
   './index.html',
+  './returns.html',
   './manifest.json',
   './logo.png'
 ];
