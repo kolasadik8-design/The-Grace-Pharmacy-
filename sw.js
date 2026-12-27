@@ -1,41 +1,43 @@
-// The Grace Pharmacy - V18.2.1 Professional Fix - Alerts 60 Days + Chart Restored + Edit Medicine Restored - Safe SW - No Data Delete
-const CACHE_NAME = 'grace-v18-2-1-fix-alerts-chart-edit-professional-safe-v1';
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
-  console.log('Grace Pharmacy V18.2.1 Fix - Alerts 60d + Chart + Edit Medicine + Add Medicine + Purchase + Expenses + Debts - SW Installed - Safe - No Data Loss');
-});
-self.addEventListener('activate', (event) => {
+// The Grace Pharmacy - Service Worker - v2
+const CACHE_NAME = 'grace-pharmacy-v2';
+const FILES_TO_CACHE = [
+  './',
+  './index.html',
+  './manifest.json',
+  './logo.png'
+];
+
+self.addEventListener('install', function(event) {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
+    caches.open(CACHE_NAME).then(function(cache) {
+      return cache.addAll(FILES_TO_CACHE);
+    })
   );
+  self.skipWaiting();
 });
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET' || event.request.url.includes('firestore') || event.request.url.includes('firebase') || event.request.url.includes('firestore.googleapis.com')) {
+
+self.addEventListener('activate', function(event) {
+  event.waitUntil(
+    caches.keys().then(function(keys) {
+      return Promise.all(keys.map(function(key) {
+        if (key !== CACHE_NAME) return caches.delete(key);
+      }));
+    })
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', function(event) {
+  // Firebase + CDN: always go to network, never cache
+  if (event.request.url.includes('firebase') ||
+      event.request.url.includes('gstatic') ||
+      event.request.url.includes('cdn.tailwindcss') ||
+      event.request.url.includes('cdnjs')) {
     return;
   }
   event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response && response.status === 200 && response.type === 'basic') {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, clone);
-          });
-        }
-        return response;
-      })
-      .catch(() => {
-        return caches.match(event.request).then((cached) => {
-          if (cached) return cached;
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return new Response('Offline - Grace Pharmacy', { status: 503, statusText: 'Offline' });
-        });
-      })
+    caches.match(event.request).then(function(response) {
+      return response || fetch(event.request);
+    })
   );
 });
