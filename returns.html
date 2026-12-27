@@ -16,29 +16,29 @@ body{background:#F8FAF9;font-family:Inter,system-ui,sans-serif}
 <body>
 <div class="max-w-[900px] mx-auto p-3">
 <div class="flex justify-between items-center flex-wrap gap-2">
-<div><h1 class="font-bold text-[#0A5C36] text-[18px]">Returns - المسترجعات</h1><p class="text-[11px] text-gray-500">Return items to stock - Same data as main system</p></div>
-<div class="flex gap-1.5"><a href="index.html" class="border px-3 py-2 rounded-full text-[12px] bg-white">← Back to POS</a><button onclick="syncReturns()" class="btn text-[11px]">Sync Now</button></div>
+<div><h1 class="font-bold text-[#0A5C36] text-[18px]">Returns</h1><p class="text-[11px] text-gray-500">Return items to stock - Same data as main system</p></div>
+<div class="flex gap-1.5"><a href="index.html" class="border px-3 py-2 rounded-full text-[12px] bg-white">Back to POS</a><button onclick="syncReturns()" class="btn text-[11px]">Sync Now</button></div>
 </div>
 
 <div class="card p-3 mt-3">
-<h3 class="font-bold text-[13px] text-[#0A5C36]">1. Search Sale - فتّش البيع</h3>
+<h3 class="font-bold text-[13px] text-[#0A5C36]">1. Search Sale</h3>
 <input id="searchSale" oninput="renderSales(this.value)" placeholder="Search by medicine name or cashier..." class="inp mt-2">
 <div id="salesList" class="mt-2 space-y-2 max-h-[35vh] overflow-auto"></div>
 </div>
 
 <div id="returnForm" class="card p-3 mt-3 hidden">
-<h3 class="font-bold text-[13px] text-[#0A5C36]">2. Return Items - اختار الحاجات الراجعة</h3>
+<h3 class="font-bold text-[13px] text-[#0A5C36]">2. Return Items</h3>
 <p id="selectedSaleInfo" class="text-[11px] text-gray-500 mt-1"></p>
 <div id="returnItems" class="mt-2 space-y-2"></div>
 <div class="grid md:grid-cols-2 gap-2 mt-3">
-<input id="returnReason" placeholder="Reason * - مثال: Expired / Wrong item / Customer changed mind" class="inp">
+<input id="returnReason" placeholder="Reason * - Example: Expired / Wrong item / Customer changed mind" class="inp">
 <input id="returnNote" placeholder="Note - optional" class="inp">
 </div>
-<button onclick="saveReturn()" class="btn w-full mt-3 py-3">Confirm Return - تأكيد الاسترجاع</button>
+<button onclick="saveReturn()" class="btn w-full mt-3 py-3">Confirm Return</button>
 </div>
 
 <div class="card p-3 mt-3">
-<div class="flex justify-between"><h3 class="font-bold text-[13px] text-[#0A5C36]">Returns History - سجل المسترجعات</h3><span id="retTotal" class="badge bg-gray-100">0 returns</span></div>
+<div class="flex justify-between"><h3 class="font-bold text-[13px] text-[#0A5C36]">Returns History</h3><span id="retTotal" class="badge bg-gray-100">0 returns</span></div>
 <div class="overflow-x-auto mt-2"><table class="w-full text-[11px]"><thead class="bg-[#0A5C36] text-white"><tr><th class="p-2 text-left">Date</th><th class="p-2 text-left">Item</th><th>Qty</th><th>Amount</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody id="returnsTable"></tbody></table></div>
 </div>
 </div>
@@ -79,7 +79,6 @@ function selectSale(id){
   document.getElementById('returnForm').classList.remove('hidden');
   document.getElementById('selectedSaleInfo').textContent = 'Sale: '+selectedSale.date+' - By '+selectedSale.by+' - Total '+selectedSale.total.toLocaleString()+' SSP';
   document.getElementById('returnItems').innerHTML = (selectedSale.items||[]).map(function(it){
-    // How much already returned for this item in this sale?
     var already = returns.filter(function(r){ return r.saleId===selectedSale.id && r.medId===it.id; }).reduce(function(a,r){ return a+r.qty; },0);
     var max = it.qty - already;
     return '<div class="flex justify-between items-center p-2 bg-gray-50 border rounded-lg text-[12px]"><div><p class="font-bold">'+esc(it.name)+'</p><p class="text-[10px] text-gray-500">Sold: '+it.qty+' | Already returned: '+already+' | Can return: '+Math.max(0,max)+'</p></div><div class="flex items-center gap-1"><button onclick="changeQty(\''+it.id+'\',-1,'+max+')" class="border px-2 py-1 rounded">-</button><input id="rq-'+it.id+'" type="number" min="0" max="'+max+'" value="0" onchange="setQty(\''+it.id+'\',this.value,'+max+')" class="w-[50px] text-center border rounded py-1 font-bold"><button onclick="changeQty(\''+it.id+'\',1,'+max+')" class="border px-2 py-1 rounded">+</button></div></div>';
@@ -97,27 +96,19 @@ function saveReturn(){
   var note = document.getElementById('returnNote').value.trim();
   var itemsToReturn = (selectedSale.items||[]).filter(function(it){ return (returnQtys[it.id]||0) > 0; });
   if(!itemsToReturn.length){ alert('Select at least 1 item to return'); return; }
-
   var totalReturn = 0;
   itemsToReturn.forEach(function(it){
     var q = returnQtys[it.id];
     var amount = q * it.sell;
     totalReturn += amount;
-    // 1. Return qty to stock
     var med = meds.find(function(m){ return m.id===it.id; });
     if(med){ med.qty = (med.qty||0) + q; med.updatedAt = Date.now(); }
-    // 2. Save return record
     var rec = { id: safeId(), saleId: selectedSale.id, medId: it.id, medName: it.name, qty: q, sell: it.sell, buy: it.buy, amount: amount, reason: reason, note: note, date: todayStr(), time: new Date().toISOString(), by: userName(), shift: currentUser.shift, updatedAt: Date.now() };
     returns.unshift(rec);
-    // 3. Adjust original sale - so reports are correct
-    var saleItem = selectedSale.items.find(function(x){ return x.id===it.id; });
-    // We keep original sale, but we mark returned qty in returns list. Reports in main system will subtract returns.
   });
-  // 4. Update sale total in sales list (for display)
   save('gp_meds', meds);
   save('gp_sales', sales);
   save('gp_returns', returns);
-  // 5. Sync to Firebase - same project
   syncReturns(true);
   alert('Return saved: '+totalReturn.toLocaleString()+' SSP - Stock restored');
   document.getElementById('returnForm').classList.add('hidden');
@@ -146,7 +137,6 @@ function deleteReturn(id){
   renderReturns();
 }
 
-// --- Firebase Sync - same config as main system ---
 var firebaseConfig = { apiKey: "AIzaSyD14R3WMA_x_r5AaUQismNciaiLQFowgMc", authDomain: "the-grace-78e6c.firebaseapp.com", projectId: "the-grace-78e6c", storageBucket: "the-grace-78e6c.firebasestorage.app", messagingSenderId: "155088026492", appId: "1:155088026492:web:c4b08420f69e36145b42f9" };
 var FB=null, FBDB=null;
 async function initFB(){
@@ -162,7 +152,6 @@ async function syncReturns(silent){
   try{
     for(var i=0;i<returns.length;i++){ var r=returns[i]; await FB.setDoc(FB.doc(FBDB,'returns',r.id), Object.assign({},r,{updatedAt:FB.serverTimestamp()}), {merge:true}); }
     for(var j=0;j<meds.length;j++){ await FB.setDoc(FB.doc(FBDB,'meds',meds[j].id), Object.assign({},meds[j],{updatedAt:FB.serverTimestamp()}), {merge:true}); }
-    // Download returns from cloud
     var snap = await FB.getDocs(FB.query(FB.collection(FBDB,'returns'), FB.limit(500)));
     var cloud = snap.docs.map(function(d){ var o=d.data(); o.id=d.id; return o; });
     var map={}; cloud.forEach(function(x){ map[x.id]=x; }); returns.forEach(function(x){ map[x.id]=x; });
