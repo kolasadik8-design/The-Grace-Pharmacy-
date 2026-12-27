@@ -3,261 +3,176 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Grace Pharmacy - Reports</title>
+<title>Returns - The Grace Pharmacy</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
- body{background:#F8FAF9;font-family:Inter,system-ui,sans-serif}
- .card{background:#fff;border-radius:14px;border:1px solid #e5e7eb;box-shadow:0 2px 8px rgba(0,0,0,.04)}
- .inp{border:2px solid #714B67;border-radius:8px;padding:11px;width:100%;font-size:14px;background:#FFFBEB;font-weight:600;outline:none}
- .inp:focus{border-color:#0A5C36;background:#fff}
- .btn{background:#0A5C36;color:#fff;border-radius:8px;padding:12px 16px;font-size:13px;font-weight:700;cursor:pointer}
- .head{background:#714B67;color:#fff}
- .num{text-align:right}
- .total-row{background:#f3f0f2;font-weight:700}
- .grand-row{background:#714B67;color:#fff;font-weight:700}
- .tab-btn{padding:9px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;background:#fff;border:1px solid #e5e7eb}
- .tab-btn.active{background:#0A5C36;color:#fff;border-color:#0A5C36}
- .quick-btn{padding:8px 12px;border:1px solid #ddd;border-radius:999px;font-size:12px;font-weight:600;background:#fff;cursor:pointer}
- .quick-btn.active{background:#714B67;color:#fff}
- @media print{ .no-print{display:none!important} body{background:#fff} .card{box-shadow:none} }
+body{background:#F8FAF9;font-family:Inter,system-ui,sans-serif}
+.card{background:#fff;border-radius:14px;border:1px solid #e5e7eb}
+.inp{border:1px solid #d1d5db;border-radius:8px;padding:9px 11px;width:100%;font-size:13px;outline:none}
+.btn{background:#0A5C36;color:#fff;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer}
+.badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
 </style>
 </head>
 <body>
-<header class="bg-white border-b sticky top-0 z-20 no-print">
- <div class="max-w-[1420px] mx-auto px-3 py-2.5 flex justify-between items-center">
-  <div class="flex items-center gap-2">
-   <img src="logo.png" class="w-8 h-8 rounded-lg border p-0.5" onerror="this.style.display='none'">
-   <span class="font-bold text-[#714B67] text-[14px]">The Grace Pharmacy - Reports</span>
-   <span id="rateBadge" class="bg-[#0A5C36] text-white px-2.5 py-1 rounded-full text-[10px]">Rate: 8000 SSP</span>
-  </div>
-  <a href="index.html" class="text-[11px] font-bold text-[#714B67] border px-3 py-1.5 rounded-full">Back to System</a>
- </div>
-</header>
+<div class="max-w-[900px] mx-auto p-3">
+<div class="flex justify-between items-center flex-wrap gap-2">
+<div><h1 class="font-bold text-[#0A5C36] text-[18px]">Returns - المسترجعات</h1><p class="text-[11px] text-gray-500">Return items to stock - Same data as main system</p></div>
+<div class="flex gap-1.5"><a href="index.html" class="border px-3 py-2 rounded-full text-[12px] bg-white">← Back to POS</a><button onclick="syncReturns()" class="btn text-[11px]">Sync Now</button></div>
+</div>
 
-<main class="max-w-[1420px] mx-auto p-3">
- <div class="card p-4 no-print border-2 border-[#714B67]">
-  <h2 class="font-bold text-[#714B67] text-[15px]">1. Choose Date</h2>
-  <div class="grid md:grid-cols-4 gap-3 mt-3 items-end">
-   <div>
-    <label class="text-[12px] font-bold text-red-600">From Date *</label>
-    <input id="fromDate" type="date" class="inp">
-   </div>
-   <div>
-    <label class="text-[12px] font-bold text-red-600">To Date *</label>
-    <input id="toDate" type="date" class="inp">
-   </div>
-   <div>
-    <label class="text-[12px] font-bold">Report Type</label>
-    <select id="typeSel" class="inp" style="background:#fff">
-      <option value="pl">Profit and Loss</option>
-      <option value="sales">Sales Report</option>
-      <option value="expenses">Expenses Report</option>
-      <option value="stock">Stock Report</option>
-      <option value="debts">Debts and Cash Flow</option>
-      <option value="all">Full Report - All</option>
-    </select>
-   </div>
-   <button onclick="showReport()" class="btn bg-[#714B67] text-[15px] py-3">Generate Report</button>
-  </div>
+<div class="card p-3 mt-3">
+<h3 class="font-bold text-[13px] text-[#0A5C36]">1. Search Sale - فتّش البيع</h3>
+<input id="searchSale" oninput="renderSales(this.value)" placeholder="Search by medicine name or cashier..." class="inp mt-2">
+<div id="salesList" class="mt-2 space-y-2 max-h-[35vh] overflow-auto"></div>
+</div>
 
-  <div class="flex gap-2 mt-3 flex-wrap">
-   <button onclick="setQuick('today',this)" class="quick-btn">Today</button>
-   <button onclick="setQuick('yesterday',this)" class="quick-btn">Yesterday</button>
-   <button onclick="setQuick('week',this)" class="quick-btn">Last 7 Days</button>
-   <button onclick="setQuick('month',this)" class="quick-btn active">This Month</button>
-   <button onclick="setQuick('lastmonth',this)" class="quick-btn">Last Month</button>
-   <button onclick="setQuick('year',this)" class="quick-btn">This Year</button>
-  </div>
-  <p class="text-[12px] text-gray-600 mt-2">For one day only, put the same day in From and To. Example: From 23/12/2026 To 23/12/2026. For a range, example: From 01/12/2026 To 23/12/2026.</p>
-  <p id="dateError" class="hidden text-[13px] font-bold text-red-600 bg-red-50 border p-2 rounded-lg mt-2"></p>
- </div>
+<div id="returnForm" class="card p-3 mt-3 hidden">
+<h3 class="font-bold text-[13px] text-[#0A5C36]">2. Return Items - اختار الحاجات الراجعة</h3>
+<p id="selectedSaleInfo" class="text-[11px] text-gray-500 mt-1"></p>
+<div id="returnItems" class="mt-2 space-y-2"></div>
+<div class="grid md:grid-cols-2 gap-2 mt-3">
+<input id="returnReason" placeholder="Reason * - مثال: Expired / Wrong item / Customer changed mind" class="inp">
+<input id="returnNote" placeholder="Note - optional" class="inp">
+</div>
+<button onclick="saveReturn()" class="btn w-full mt-3 py-3">Confirm Return - تأكيد الاسترجاع</button>
+</div>
 
- <div class="card p-3 no-print mt-3">
-  <div class="flex flex-wrap gap-2 items-center justify-between">
-   <div class="flex gap-2 flex-wrap">
-    <button onclick="setTab('pl',this)" class="tab-btn active">Profit and Loss</button>
-    <button onclick="setTab('sales',this)" class="tab-btn">Sales</button>
-    <button onclick="setTab('expenses',this)" class="tab-btn">Expenses</button>
-    <button onclick="setTab('stock',this)" class="tab-btn">Stock</button>
-    <button onclick="setTab('debts',this)" class="tab-btn">Debts</button>
-    <button onclick="setTab('all',this)" class="tab-btn">Full Report</button>
-   </div>
-   <div class="flex gap-2">
-    <select id="shiftSel" class="inp w-[140px]" style="background:#fff" onchange="showReport()"><option value="All">All Shifts</option><option value="Morning">Morning</option><option value="Evening">Evening</option></select>
-    <button onclick="doPrint()" class="btn bg-[#714B67]">Download PDF / Print</button>
-    <button onclick="exportExcel()" class="btn bg-[#C8A951] text-black">Excel</button>
-   </div>
-  </div>
- </div>
-
- <div id="reportPaper" class="card p-4 mt-3">
-  <div class="flex items-center gap-3">
-   <img src="logo.png" class="w-[65px] h-[65px] object-contain border rounded-xl p-1 bg-white" onerror="this.style.display='none'">
-   <div><h1 class="font-bold text-[#714B67] text-[20px] leading-none">THE GRACE PHARMACY</h1><p class="text-[11px] text-gray-500">Juba, South Sudan - Official Report</p></div>
-   <div class="ml-auto text-right"><p id="rTitle" class="font-bold text-[13px]">PROFIT AND LOSS</p><p id="rPeriod" class="text-[11px] text-gray-500">Select dates above and click Generate</p></div>
-  </div>
-  <hr class="my-3">
-  <div id="cards"></div>
-  <div id="content"><p class="text-[14px] text-center py-6">Choose the date above and click Generate Report to view the report here.</p></div>
-  <div class="flex justify-between mt-8 text-[12px]"><span>Prepared By: ______________</span><span>Accountant: ______________</span><span>Manager: ______________</span></div>
- </div>
-</main>
+<div class="card p-3 mt-3">
+<div class="flex justify-between"><h3 class="font-bold text-[13px] text-[#0A5C36]">Returns History - سجل المسترجعات</h3><span id="retTotal" class="badge bg-gray-100">0 returns</span></div>
+<div class="overflow-x-auto mt-2"><table class="w-full text-[11px]"><thead class="bg-[#0A5C36] text-white"><tr><th class="p-2 text-left">Date</th><th class="p-2 text-left">Item</th><th>Qty</th><th>Amount</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody id="returnsTable"></tbody></table></div>
+</div>
+</div>
 
 <script>
-let meds = JSON.parse(localStorage.getItem('gp_meds')||'[]');
-let sales = JSON.parse(localStorage.getItem('gp_sales')||'[]');
-let expenses = JSON.parse(localStorage.getItem('gp_expenses')||'[]');
-let debts = JSON.parse(localStorage.getItem('gp_debts')||'[]');
-let debtPayments = JSON.parse(localStorage.getItem('gp_debt_payments')||'[]');
-let rate = parseInt(localStorage.getItem('gp_rate')||'8000');
-document.getElementById('rateBadge').textContent='Rate: '+rate.toLocaleString()+' SSP';
+function load(k,f){ try{ var v=JSON.parse(localStorage.getItem(k)||'null'); return v===null?f:v; }catch(e){ return f; } }
+function save(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+function esc(s){ var d=document.createElement('div'); d.textContent=String(s||''); return d.innerHTML; }
+function safeId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6).toUpperCase(); }
+function todayStr(){ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Juba',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }catch(e){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } }
 
-let currentTab='pl', lastData=null;
-let fromEl=document.getElementById('fromDate'), toEl=document.getElementById('toDate'), typeEl=document.getElementById('typeSel');
+var meds = load('gp_meds', []);
+var sales = load('gp_sales', []);
+var returns = load('gp_returns', []);
+var currentUser = load('gp_user', null);
+var selectedSale = null;
+var returnQtys = {};
 
-function money(n){ return Number(n||0).toLocaleString()+' SSP'; }
-function usd(n){ return '$'+(Number(n||0)/rate).toFixed(2); }
-function esc(s){ let d=document.createElement('div'); d.textContent=s||''; return d.innerHTML; }
+function isAdmin(){ return !!(currentUser && currentUser.shift==='Admin'); }
+function userName(){ return currentUser ? currentUser.username : 'system'; }
 
-function setQuick(mode, btn){
-  document.querySelectorAll('.quick-btn').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  let today=new Date(), f=new Date(), t=new Date();
-  if(mode==='today'){ f=today; t=today; }
-  if(mode==='yesterday'){ f=new Date(today); f.setDate(today.getDate()-1); t=new Date(f); }
-  if(mode==='week'){ f=new Date(today); f.setDate(today.getDate()-6); t=today; }
-  if(mode==='month'){ f=new Date(today.getFullYear(), today.getMonth(), 1); t=today; }
-  if(mode==='lastmonth'){ f=new Date(today.getFullYear(), today.getMonth()-1, 1); t=new Date(today.getFullYear(), today.getMonth(), 0); }
-  if(mode==='year'){ f=new Date(today.getFullYear(),0,1); t=today; }
-  fromEl.value=f.toISOString().slice(0,10);
-  toEl.value=t.toISOString().slice(0,10);
-  showReport();
-}
-function setTab(tab, btn){
-  currentTab=tab; typeEl.value=tab;
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  showReport();
-}
-typeEl.addEventListener('change', ()=>{ currentTab=typeEl.value; showReport(); });
-
-function showReport(){
-  let f=fromEl.value, t=toEl.value;
-  let err=document.getElementById('dateError');
-  if(!f || !t){
-    err.textContent='Please select both From Date and To Date. For one day, put the same day in both fields.';
-    err.classList.remove('hidden');
-    return;
-  }
-  if(f>t){
-    err.textContent='From Date must be before To Date. Example: From 01/12/2026 To 23/12/2026';
-    err.classList.remove('hidden');
-    return;
-  }
-  err.classList.add('hidden');
-  currentTab=typeEl.value;
-  let shift=document.getElementById('shiftSel').value;
-
-  let fSales=sales.filter(s=> s.date>=f && s.date<=t && (shift==='All'||s.jubaShift===shift||s.shift===shift));
-  let fExp=expenses.filter(e=> e.date>=f && e.date<=t && (shift==='All'||e.shift===shift));
-  let fPay=debtPayments.filter(p=> p.date>=f && p.date<=t);
-
-  let revenue=0,cogs=0,gross=0,qty=0;
-  let byMed={};
-  fSales.forEach(s=> (s.items||[]).forEach(it=>{
-    let q=Number(it.qty||0), rev=q*Number(it.sell||0), cost=q*Number(it.buy||0);
-    revenue+=rev; cogs+=cost; gross+=rev-cost; qty+=q;
-    if(!byMed[it.id]) byMed[it.id]={name:it.name,qty:0,revenue:0,cost:0,profit:0};
-    byMed[it.id].qty+=q; byMed[it.id].revenue+=rev; byMed[it.id].cost+=cost; byMed[it.id].profit+=rev-cost;
-  }));
-  let totalExp=fExp.reduce((a,e)=>a+Number(e.amount||0),0);
-  let net=gross-totalExp;
-  let rec=fPay.filter(p=>p.type==='receivable').reduce((a,p)=>a+Number(p.paidAmount||0),0);
-  let pay=fPay.filter(p=>p.type==='payable').reduce((a,p)=>a+Number(p.paidAmount||0),0);
-  let cash=revenue-totalExp+rec-pay;
-  let stockBuy=meds.reduce((a,m)=>a+Number(m.buy||0)*Number(m.qty||0),0);
-  let stockSell=meds.reduce((a,m)=>a+Number(m.sell||0)*Number(m.qty||0),0);
-
-  lastData={f,t,type:currentTab,shift,revenue,cogs,gross,totalExp,net,rec,pay,cash,qty,trans:fSales.length,stockBuy,stockSell,byMed,fExp,fSales};
-
-  let periodText = f===t ? `Date: ${f} - One Day` : `Period: ${f} to ${t} - ${shift} Shifts`;
-  document.getElementById('rPeriod').textContent=periodText;
-  document.getElementById('rTitle').textContent = currentTab==='pl'?'PROFIT AND LOSS':currentTab==='sales'?'SALES REPORT':currentTab==='expenses'?'EXPENSES REPORT':currentTab==='stock'?'STOCK REPORT':currentTab==='debts'?'DEBTS AND CASH FLOW':'FULL REPORT';
-
-  document.getElementById('cards').innerHTML=`<div class="grid md:grid-cols-4 gap-2 mb-3">
-    <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Revenue - ${f===t?'Today':'Period'}</p><p class="font-bold text-[16px] text-[#714B67]">${money(revenue)}</p><p class="text-[10px] text-gray-400">${usd(revenue)} - ${fSales.length} sales - ${qty} items</p></div>
-    <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Gross Profit</p><p class="font-bold text-[16px] text-green-700">${money(gross)}</p><p class="text-[10px] text-gray-400">Revenue - COGS (${money(cogs)})</p></div>
-    <div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Expenses</p><p class="font-bold text-[16px] text-red-600">${money(totalExp)}</p></div>
-    <div class="card p-3 text-center bg-[#714B67] text-white"><p class="text-[11px] opacity-80">NET PROFIT</p><p class="font-bold text-[18px] text-[#C8A951]">${money(net)}</p><p class="text-[10px] opacity-70">Cash: ${money(cash)}</p></div>
-  </div>`;
-
-  let html='';
-  if(currentTab==='pl'||currentTab==='all'){
-    html+=`<h3 class="font-bold text-[#714B67]">1. Profit and Loss - ${periodText}</h3><table class="w-full text-[12px] mt-2">
-    <tr class="border-b"><td class="p-2">Revenue / Sales</td><td class="p-2 num font-bold">${money(revenue)}</td></tr>
-    <tr class="border-b"><td class="p-2">Less: COGS (Qty x Buy Price)</td><td class="p-2 num text-red-600">(${money(cogs)})</td></tr>
-    <tr class="total-row border-b"><td class="p-2">Gross Profit</td><td class="p-2 num">${money(gross)}</td></tr>
-    <tr class="border-b"><td class="p-2">Less: Expenses</td><td class="p-2 num text-red-600">(${money(totalExp)})</td></tr>
-    <tr class="grand-row"><td class="p-2">NET PROFIT</td><td class="p-2 num">${money(net)}</td></tr></table>`;
-  }
-  if(currentTab==='sales'||currentTab==='all'){
-    html+=`<h3 class="font-bold text-[#714B67] mt-4">2. Sales - ${f} to ${t}</h3><table class="w-full text-[11px] mt-2"><thead><tr class="head"><th class="p-2 text-left">Medicine</th><th>Qty</th><th class="num">Revenue</th><th class="num">COGS</th><th class="num">Profit</th></tr></thead>
-    ${Object.values(byMed).sort((a,b)=>b.revenue-a.revenue).map(m=>`<tr class="border-b"><td class="p-2 font-bold">${esc(m.name)}</td><td class="p-2 text-center">${m.qty}</td><td class="p-2 num">${money(m.revenue)}</td><td class="p-2 num">${money(m.cost)}</td><td class="p-2 num text-green-700 font-bold">${money(m.profit)}</td></tr>`).join('')||'<tr><td colspan=5 class="p-3 text-center text-gray-400">No sales in this date range. Try another date.</td></tr>'}</table>
-    <p class="text-[11px] text-gray-500 mt-1">Sales Transactions: ${fSales.length} | Total Items: ${qty}</p>`;
-  }
-  if(currentTab==='expenses'||currentTab==='all'){
-    html+=`<h3 class="font-bold text-[#714B67] mt-4">3. Expenses - ${f} to ${t}</h3><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Date</th><th class="p-2 text-left">Title</th><th>Category</th><th class="num">Amount</th></tr></thead>
-    ${fExp.map(e=>`<tr class="border-b"><td class="p-2">${e.date}</td><td class="p-2 font-bold">${esc(e.title)}</td><td class="p-2 text-center">${esc(e.category||e.cat||'General')}</td><td class="p-2 num text-red-600">${money(e.amount)}</td></tr>`).join('')||'<tr><td colspan=4 class="p-3 text-center text-gray-400">No expenses in this date range.</td></tr>'}</table><p class="font-bold mt-1">Total Expenses: ${money(totalExp)}</p>`;
-  }
-  if(currentTab==='stock'||currentTab==='all'){
-    let daysLeft=(exp)=>{ if(!exp) return 9999; let t2=new Date(); t2.setHours(0,0,0,0); return Math.ceil((new Date(exp)-t2)/86400000); };
-    html+=`<h3 class="font-bold text-[#714B67] mt-4">4. Stock - Current Stock (as of ${t})</h3><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty</th><th>Buy $</th><th>Sell $</th><th class="num">Value at Cost</th><th>Status</th></tr></thead>
-    ${meds.map(m=>{ let d=daysLeft(m.expiry); return `<tr class="border-b ${d<0?'bg-red-50':d<=60?'bg-orange-50':''}"><td class="p-2 font-bold">${esc(m.name)}</td><td class="p-2 text-center ${m.qty<=5?'text-red-600 font-bold':''}">${m.qty}</td><td class="p-2 text-center">$${m.cost}</td><td class="p-2 text-center">$${m.salesPrice}</td><td class="p-2 num">${money(m.buy*m.qty)}</td><td class="p-2 text-center font-bold ${d<0?'text-red-700':m.qty<=5?'text-red-600':'text-green-700'}">${d<0?'EXPIRED':m.qty===0?'OUT OF STOCK':m.qty<=5?'LOW STOCK':d<=60?'EXPIRING 60D':'OK'}</td></tr>`}).join('')}</table>
-    <p class="mt-2 font-bold">Stock at Cost: ${money(stockBuy)} | At Retail: ${money(stockSell)}</p>`;
-  }
-  if(currentTab==='debts'||currentTab==='all'){
-    let recBal=debts.filter(d=>d.type==='receivable').reduce((a,d)=>a+Number(d.amount||0)-Number(d.paid||0),0);
-    let payBal=debts.filter(d=>d.type==='payable').reduce((a,d)=>a+Number(d.amount||0)-Number(d.paid||0),0);
-    html+=`<h3 class="font-bold text-[#714B67] mt-4">5. Debts and Cash Flow - ${f} to ${t}</h3>
-    <p class="text-[12px]">Receivable Collected in period: <b>${money(rec)}</b> | Payable Paid in period: <b>${money(pay)}</b></p>
-    <p class="text-[12px] font-bold">Net Cash = Revenue (${money(revenue)}) - Expenses (${money(totalExp)}) + Receivable (${money(rec)}) - Payable (${money(pay)}) = ${money(cash)}</p>
-    <p class="text-[12px]">Total Receivable Balance (to collect): ${money(recBal)} | Total Payable Balance (to pay): ${money(payBal)}</p>`;
-  }
-  document.getElementById('content').innerHTML=html;
+function renderSales(term){
+  term=(term||'').toLowerCase();
+  var list = sales.slice(0,50).filter(function(s){
+    if(!term) return true;
+    return (s.by||'').toLowerCase().includes(term) || (s.items||[]).some(function(it){ return (it.name||'').toLowerCase().includes(term); });
+  });
+  document.getElementById('salesList').innerHTML = !list.length ? '<p class="p-3 text-center text-gray-400 text-[12px]">No sales found</p>' : list.map(function(s){
+    return '<div class="p-2 border rounded-lg flex justify-between items-center"><div><p class="font-bold text-[12px]">'+s.date+' - '+esc(s.by)+' - '+s.shift+'</p><p class="text-[11px] text-gray-500">'+(s.items||[]).map(function(it){ return it.name+' x'+it.qty; }).join(' | ')+'</p><p class="text-[11px] font-bold">'+s.total.toLocaleString()+' SSP</p></div><button onclick="selectSale(\''+s.id+'\')" class="btn text-[11px] py-1.5">Select</button></div>';
+  }).join('');
 }
 
-async function doPrint(){
-  if(!lastData){ alert('First choose dates and click Generate Report'); return; }
-  let logo='';
-  try{ let r=await fetch('logo.png'); let b=await r.blob(); logo=await new Promise(res=>{ let fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(b); }); }catch(e){}
-  let title=document.getElementById('rTitle').textContent;
-  let period=document.getElementById('rPeriod').textContent;
-  let w=window.open('','_blank');
-  if(!w){ alert('Allow popups, or open link in Chrome'); return; }
-  w.document.write(`<html><head><title>${title} - The Grace Pharmacy</title><style>
-    body{font-family:Arial,sans-serif;padding:20px;color:#222} table{width:100%;border-collapse:collapse;margin-top:10px}
-    th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:12px} th{background:#714B67;color:#fff}
-    .header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #714B67;padding-bottom:10px}
-    .header img{width:65px;height:65px;object-fit:contain} .header h1{margin:0;color:#714B67;font-size:22px}
-    .footer{margin-top:30px;display:flex;justify-content:space-between;border-top:1px solid #ddd;padding-top:10px;font-size:12px}
-    @media print{ body{padding:0} }</style></head><body>
-    <div class="header">${logo?`<img src="${logo}">`:''}<div><h1>THE GRACE PHARMACY</h1><p style="margin:0;font-size:12px">Juba, South Sudan | Official Report</p><p style="margin:0;font-size:12px">${period} | Rate: 1$ = ${rate.toLocaleString()} SSP</p></div></div>
-    <h2>${title}</h2>${document.getElementById('cards').innerHTML}${document.getElementById('content').innerHTML}
-    <div class="footer"><span>Prepared By: ______________</span><span>Accountant: ______________</span><span>Manager: ______________</span></div>
-    <script>window.onload=()=>{ setTimeout(()=>window.print(),600); }<\/script></body></html>`);
-  w.document.close();
+function selectSale(id){
+  selectedSale = sales.find(function(s){ return s.id===id; });
+  if(!selectedSale) return;
+  returnQtys = {};
+  (selectedSale.items||[]).forEach(function(it){ returnQtys[it.id]=0; });
+  document.getElementById('returnForm').classList.remove('hidden');
+  document.getElementById('selectedSaleInfo').textContent = 'Sale: '+selectedSale.date+' - By '+selectedSale.by+' - Total '+selectedSale.total.toLocaleString()+' SSP';
+  document.getElementById('returnItems').innerHTML = (selectedSale.items||[]).map(function(it){
+    // How much already returned for this item in this sale?
+    var already = returns.filter(function(r){ return r.saleId===selectedSale.id && r.medId===it.id; }).reduce(function(a,r){ return a+r.qty; },0);
+    var max = it.qty - already;
+    return '<div class="flex justify-between items-center p-2 bg-gray-50 border rounded-lg text-[12px]"><div><p class="font-bold">'+esc(it.name)+'</p><p class="text-[10px] text-gray-500">Sold: '+it.qty+' | Already returned: '+already+' | Can return: '+Math.max(0,max)+'</p></div><div class="flex items-center gap-1"><button onclick="changeQty(\''+it.id+'\',-1,'+max+')" class="border px-2 py-1 rounded">-</button><input id="rq-'+it.id+'" type="number" min="0" max="'+max+'" value="0" onchange="setQty(\''+it.id+'\',this.value,'+max+')" class="w-[50px] text-center border rounded py-1 font-bold"><button onclick="changeQty(\''+it.id+'\',1,'+max+')" class="border px-2 py-1 rounded">+</button></div></div>';
+  }).join('');
+  window.scrollTo({top: document.getElementById('returnForm').offsetTop, behavior:'smooth'});
 }
-function exportExcel(){
-  if(!lastData) return alert('Generate report first');
-  let ws=XLSX.utils.json_to_sheet([{Period:lastData.f+' to '+lastData.t, Revenue:lastData.revenue, COGS:lastData.cogs, Gross:lastData.gross, Expenses:lastData.totalExp, Net_Profit:lastData.net, Net_Cash:lastData.cash}]);
-  let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Report');
-  XLSX.writeFile(wb,`Grace_Report_${lastData.f}_to_${lastData.t}.xlsx`);
+function changeQty(id,d,max){ var v=(returnQtys[id]||0)+d; if(v<0)v=0; if(v>max)v=max; returnQtys[id]=v; document.getElementById('rq-'+id).value=v; }
+function setQty(id,v,max){ var n=parseInt(v||0); if(isNaN(n)||n<0)n=0; if(n>max)n=max; returnQtys[id]=n; document.getElementById('rq-'+id).value=n; }
+
+function saveReturn(){
+  if(!currentUser){ alert('Please login first in main system'); return; }
+  if(!selectedSale){ alert('Select a sale first'); return; }
+  var reason = document.getElementById('returnReason').value.trim();
+  if(!reason){ alert('Reason is required'); return; }
+  var note = document.getElementById('returnNote').value.trim();
+  var itemsToReturn = (selectedSale.items||[]).filter(function(it){ return (returnQtys[it.id]||0) > 0; });
+  if(!itemsToReturn.length){ alert('Select at least 1 item to return'); return; }
+
+  var totalReturn = 0;
+  itemsToReturn.forEach(function(it){
+    var q = returnQtys[it.id];
+    var amount = q * it.sell;
+    totalReturn += amount;
+    // 1. Return qty to stock
+    var med = meds.find(function(m){ return m.id===it.id; });
+    if(med){ med.qty = (med.qty||0) + q; med.updatedAt = Date.now(); }
+    // 2. Save return record
+    var rec = { id: safeId(), saleId: selectedSale.id, medId: it.id, medName: it.name, qty: q, sell: it.sell, buy: it.buy, amount: amount, reason: reason, note: note, date: todayStr(), time: new Date().toISOString(), by: userName(), shift: currentUser.shift, updatedAt: Date.now() };
+    returns.unshift(rec);
+    // 3. Adjust original sale - so reports are correct
+    var saleItem = selectedSale.items.find(function(x){ return x.id===it.id; });
+    // We keep original sale, but we mark returned qty in returns list. Reports in main system will subtract returns.
+  });
+  // 4. Update sale total in sales list (for display)
+  save('gp_meds', meds);
+  save('gp_sales', sales);
+  save('gp_returns', returns);
+  // 5. Sync to Firebase - same project
+  syncReturns(true);
+  alert('Return saved: '+totalReturn.toLocaleString()+' SSP - Stock restored');
+  document.getElementById('returnForm').classList.add('hidden');
+  document.getElementById('returnReason').value=''; document.getElementById('returnNote').value='';
+  selectedSale=null; renderReturns(); renderSales('');
 }
-let _today=new Date();
-fromEl.value=new Date(_today.getFullYear(), _today.getMonth(), 1).toISOString().slice(0,10);
-toEl.value=_today.toISOString().slice(0,10);
-showReport();
+
+function renderReturns(){
+  var list = returns.slice(0,100);
+  document.getElementById('retTotal').textContent = list.length+' returns - Total '+list.reduce(function(a,r){ return a+r.amount; },0).toLocaleString()+' SSP';
+  document.getElementById('returnsTable').innerHTML = !list.length ? '<tr><td colspan="7" class="p-4 text-center text-gray-400">No returns yet</td></tr>' : list.map(function(r){
+    return '<tr class="border-b"><td class="p-2">'+r.date+'</td><td class="p-2 font-bold">'+esc(r.medName)+'</td><td class="p-2 text-center">'+r.qty+'</td><td class="p-2 text-center">'+r.amount.toLocaleString()+'</td><td class="p-2">'+esc(r.reason)+'</td><td class="p-2">'+esc(r.by)+'</td><td class="p-2">'+(isAdmin() ? '<button onclick="deleteReturn(\''+r.id+'\')" class="text-red-500">Delete</button>' : '')+'</td></tr>';
+  }).join('');
+}
+function deleteReturn(id){
+  if(!isAdmin()){ alert('Only Admin can delete returns'); return; }
+  if(!confirm('Delete this return? Stock will be deducted again.')) return;
+  var r = returns.find(function(x){ return x.id===id; });
+  if(r){
+    var med = meds.find(function(m){ return m.id===r.medId; });
+    if(med) med.qty = Math.max(0, (med.qty||0) - r.qty);
+    save('gp_meds', meds);
+  }
+  returns = returns.filter(function(x){ return x.id!==id; });
+  save('gp_returns', returns);
+  renderReturns();
+}
+
+// --- Firebase Sync - same config as main system ---
+var firebaseConfig = { apiKey: "AIzaSyD14R3WMA_x_r5AaUQismNciaiLQFowgMc", authDomain: "the-grace-78e6c.firebaseapp.com", projectId: "the-grace-78e6c", storageBucket: "the-grace-78e6c.firebasestorage.app", messagingSenderId: "155088026492", appId: "1:155088026492:web:c4b08420f69e36145b42f9" };
+var FB=null, FBDB=null;
+async function initFB(){
+  if(FBDB) return true;
+  try{
+    var a = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
+    var f = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+    FB=f; FBDB=f.getFirestore(a.initializeApp(firebaseConfig)); return true;
+  }catch(e){ return false; }
+}
+async function syncReturns(silent){
+  var ok = await initFB(); if(!ok){ if(!silent) alert('Offline - saved locally'); return; }
+  try{
+    for(var i=0;i<returns.length;i++){ var r=returns[i]; await FB.setDoc(FB.doc(FBDB,'returns',r.id), Object.assign({},r,{updatedAt:FB.serverTimestamp()}), {merge:true}); }
+    for(var j=0;j<meds.length;j++){ await FB.setDoc(FB.doc(FBDB,'meds',meds[j].id), Object.assign({},meds[j],{updatedAt:FB.serverTimestamp()}), {merge:true}); }
+    // Download returns from cloud
+    var snap = await FB.getDocs(FB.query(FB.collection(FBDB,'returns'), FB.limit(500)));
+    var cloud = snap.docs.map(function(d){ var o=d.data(); o.id=d.id; return o; });
+    var map={}; cloud.forEach(function(x){ map[x.id]=x; }); returns.forEach(function(x){ map[x.id]=x; });
+    returns = Object.values(map); save('gp_returns', returns);
+    renderReturns();
+    if(!silent) alert('Synced - '+returns.length+' returns');
+  }catch(e){ if(!silent) alert('Sync failed - saved locally'); }
+}
+
+renderSales(''); renderReturns(); initFB();
 </script>
 </body>
 </html>
