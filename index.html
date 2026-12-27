@@ -3,38 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
-<title>The Grace Pharmacy - V18.2.1 Professional Fix</title>
-<button data-tab="reports" onclick="showTab('reports')" ...
-  <a href="reports.html" class="px-3 py-1.5 rounded-full text-[11px] bg-[#C8A951] text-black font-bold">📄 PDF Reports</a>
-  <link rel="manifest" href="manifest.json">
+<title>The Grace Pharmacy - Professional Online + Offline</title>
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0A5C36">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-:root{ --primary:#0A5C36; --accent:#C8A951; --bg:#F8FAF9; }
-body{background:var(--bg); font-family: Inter, system-ui, sans-serif;}
-.card{background:#fff;border-radius:14px;border:1px solid #e5e7eb;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+body{background:#F8FAF9;font-family:Inter,system-ui,sans-serif}
+.card{background:#fff;border-radius:14px;border:1px solid #e5e7eb;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .inp{border:1px solid #d1d5db;border-radius:8px;padding:9px 11px;width:100%;font-size:13px;outline:none;background:#fff}
-.inp:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(10,92,54,0.1)}
-.btn{background:var(--primary);color:#fff;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:0.2s}
+.inp:focus{border-color:#0A5C36}
+.btn{background:#0A5C36;color:#fff;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer}
 .btn:hover{background:#084a2b}
 .badge{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
-.badge-morning{background:#FEF3C7;color:#92400E}
-.badge-evening{background:#EDE9FE;color:#5B21B6}
-.tabA{background:var(--primary)!important;color:#fff!important}
+.tabA{background:#0A5C36!important;color:#fff!important}
 .tabN{background:#fff;color:#374151;border:1px solid #e5e7eb}
-.qty-btn{width:28px;height:28px;border-radius:6px;border:1px solid #d1d5db;background:#fff;font-weight:700;cursor:pointer;font-size:12px}
-.qty-btn:hover{background:var(--primary);color:#fff}
+.qty-btn{width:28px;height:28px;border-radius:6px;border:1px solid #d1d5db;background:#fff;font-weight:700;cursor:pointer}
 .qty-input{width:44px;text-align:center;border:1px solid #d1d5db;border-radius:6px;padding:3px;font-weight:700;font-size:12px}
-.alert-card{cursor:pointer;transition:0.15s}
-.alert-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.08)}
-.clickable{cursor:pointer;transition:0.15s}
-.clickable:hover{transform:translateY(-1px);opacity:0.95}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block}
+@media print{ header,.no-print,footer{display:none!important} body{background:#fff} .card{box-shadow:none} }
 </style>
 </head>
 <body>
+
 <div id="customModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
 <div class="bg-white rounded-xl p-5 max-w-md w-full shadow-2xl">
 <h3 id="modalTitle" class="font-bold text-[14px] text-[#0A5C36]"></h3>
@@ -42,24 +33,23 @@ body{background:var(--bg); font-family: Inter, system-ui, sans-serif;}
 <div class="flex justify-end gap-2 mt-4">
 <button id="modalCancel" onclick="closeModal(false)" class="hidden border px-3 py-1.5 rounded-full text-[12px]">Cancel</button>
 <button onclick="closeModal(true)" class="btn text-[12px]">Confirm</button>
-</div>
-</div>
-</div>
-<div id="login" class="min-h-screen flex items-center justify-center p-4 bg-[#F8FAF9]">
+</div></div></div>
+
+<div id="login" class="min-h-screen flex items-center justify-center p-4">
 <div class="card p-7 w-full max-w-sm">
 <div class="flex flex-col items-center">
-<img src="logo.png" class="w-[80px] h-[80px] rounded-xl object-contain border p-1 bg-white" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2966/2966327.png'">
+<img src="logo.png" class="w-[80px] h-[80px] rounded-xl object-contain border p-1 bg-white" onerror="this.style.display='none'">
 <h1 class="font-bold text-[#0A5C36] text-[20px] mt-3">The Grace Pharmacy</h1>
-<p class="text-[10px] text-gray-400 tracking-widest mt-1">JUBA • V18.2.1 FIX • ALERTS 60D + CHART + EDIT</p>
+<p class="text-[10px] text-gray-400 tracking-widest mt-1">JUBA - ONLINE + OFFLINE</p>
 </div>
 <div class="mt-6 space-y-3">
 <input id="u" placeholder="Username" class="inp py-2.5">
-<div class="relative"><input id="p" type="password" placeholder="Password" class="inp py-2.5 pr-9"><span onclick="togglePass()" class="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400 text-[12px]">👁️</span></div>
+<input id="p" type="password" placeholder="Password" class="inp py-2.5">
 <button onclick="doLogin()" class="btn w-full py-3 text-[14px]">Login</button>
 <p id="loginError" class="hidden p-2 rounded-lg bg-red-50 text-red-600 text-[12px] text-center border border-red-100"></p>
-</div>
-</div>
-</div>
+<p class="text-center text-[11px] text-gray-400">Works offline. Syncs when internet returns.</p>
+</div></div></div>
+
 <div id="app" class="hidden">
 <header class="bg-white border-b sticky top-0 z-20">
 <div class="max-w-[1420px] mx-auto px-3 py-2.5 flex justify-between items-center flex-wrap gap-2">
@@ -68,26 +58,29 @@ body{background:var(--bg); font-family: Inter, system-ui, sans-serif;}
 <span class="font-bold text-[#0A5C36] text-[13px]">The Grace Pharmacy</span>
 <span id="userBadge" class="badge bg-gray-100 text-[10px]"></span>
 <span id="liveTime" class="text-[10px] text-gray-500 font-mono"></span>
+<span id="syncBadge" class="badge bg-gray-100 text-[10px]"><span id="syncDot" class="dot bg-orange-500"></span> <span id="syncText">Offline - Local</span></span>
 </div>
 <div class="flex gap-1 flex-wrap items-center">
 <button onclick="editRate()" id="rateBadgeHeader" class="badge bg-[#0A5C36] text-white px-2.5 py-1 text-[10px]">Rate: 8000 SSP</button>
+<button onclick="syncNow()" class="badge bg-blue-100 text-blue-700 px-2.5 py-1 text-[10px] cursor-pointer">Sync Now</button>
 <button data-tab="pos" onclick="showTab('pos')" class="tab-btn px-3 py-1.5 rounded-full text-[11px] tabA">POS</button>
 <button data-tab="stock" onclick="showTab('stock')" class="tab-btn px-3 py-1.5 rounded-full text-[11px] tabN">Stock</button>
 <button data-tab="reports" onclick="showTab('reports')" class="tab-btn px-3 py-1.5 rounded-full text-[11px] tabN">Reports</button>
 <button data-tab="expenses" onclick="showTab('expenses')" class="tab-btn px-3 py-1.5 rounded-full text-[11px] tabN">Expenses</button>
-<button data-tab="debts" onclick="showTab('debts')" class="tab-btn px-3 py-1.5 rounded-full text-[11px] tabN bg-[#EFF6FF]">Debts</button>
+<button data-tab="debts" onclick="showTab('debts')" class="tab-btn px-3 py-1.5 rounded-full text-[11px] tabN">Debts</button>
 <button data-tab="shifts" onclick="showTab('shifts')" class="tab-btn px-3 py-1.5 rounded-full text-[11px] tabN">Shifts</button>
-<button data-tab="purchases" onclick="showTab('purchases')" class="tab-btn px-3 py-1.5 rounded-full text-[11px] tabN bg-[#FFFBEB]">Purchase</button>
+<button data-tab="purchases" onclick="showTab('purchases')" class="tab-btn px-3 py-1.5 rounded-full text-[11px] tabN">Purchase</button>
 <button onclick="doLogout()" class="text-[11px] text-red-500 ml-1">Logout</button>
-</div>
-</div>
-</header>
-<main class="max-w-[1420px] mx-auto p-3"><div id="tab-pos" class="tab-content">
+</div></div></header>
+
+<main class="max-w-[1420px] mx-auto p-3">
+<div id="tab-pos" class="tab-content">
 <div class="grid lg:grid-cols-[1.6fr_.9fr] gap-3">
 <div class="card p-3">
 <div class="flex justify-between items-center mb-2"><h3 class="font-bold text-[#0A5C36] text-[13px]">Search Medicine</h3><span id="posRate" class="badge bg-[#0A5C36] text-white text-[10px]">8000 SSP</span></div>
-<input id="searchMed" oninput="searchMeds(this.value)" placeholder="Search medicine name..." class="inp py-2.5 border-2 border-[#0A5C36]/20">
+<input id="searchMed" oninput="searchMeds(this.value)" placeholder="Search medicine name..." class="inp py-2.5">
 <div id="medsList" class="grid md:grid-cols-2 gap-2 mt-3 max-h-[65vh] overflow-auto"></div>
+<p id="posCount" class="text-[10px] text-gray-400 mt-2 text-center"></p>
 </div>
 <div class="card p-3 border-t-4 border-[#0A5C36]">
 <div class="flex justify-between items-center"><h3 class="font-bold text-[#0A5C36] text-[13px]">Cart</h3><span id="cartCount" class="bg-[#0A5C36] text-white w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold">0</span></div>
@@ -97,444 +90,394 @@ body{background:var(--bg); font-family: Inter, system-ui, sans-serif;}
 <div class="flex justify-between text-[11px] text-gray-500"><span>USD</span><span id="cartTotalUSD">$0</span></div>
 <div class="flex justify-between text-[11px] text-green-700"><span>Profit</span><span id="cartProfit">0 SSP</span></div>
 <div class="grid grid-cols-2 gap-2 mt-3"><button onclick="clearCart()" class="border border-red-200 bg-red-50 text-red-600 rounded-lg py-2.5 font-bold text-[12px]">Clear</button><button onclick="checkout()" class="btn py-2.5">Checkout</button></div>
-</div>
-</div>
-</div>
-</div>
+</div></div></div></div>
 
 <div id="tab-stock" class="tab-content hidden">
-<div class="card p-3 mb-3">
-<div class="flex justify-between items-center flex-wrap gap-2">
-<div><h3 class="font-bold text-[#0A5C36] text-[13px]">Stock Control</h3><p class="text-[10px] text-gray-500 mt-0.5">1$ = <span id="rateInputDisplay">8000</span> SSP • <span id="medsCountDisplay">0</span> items • Alerts ≤60d • Click card to edit</p></div>
-<div class="flex gap-1.5 items-center">
-<button onclick="editRate()" class="btn text-[11px] py-1.5">Edit Rate</button>
-<input id="stockSearch" oninput="renderStock(this.value)" placeholder="Search..." class="inp w-[130px] text-[11px] py-1.5">
-<select id="expiryFilter" onchange="renderStock(document.getElementById('stockSearch').value)" class="inp w-auto text-[11px] py-1.5">
-<option value="All">All</option>
-<option value="LowStock">Low Stock / 60d Finish</option>
-<option value="Expiring60">Expiring ≤60 days</option>
-<option value="Expired">Expired</option>
-</select>
-</div>
-</div>
-</div>
-<div class="card p-3 mb-3">
-<div class="flex gap-1.5"><input type="file" id="bulkFile" accept=".csv,.xlsx,.xls" class="inp text-[11px] py-1.5"><button onclick="importBulk()" class="btn text-[11px] py-1.5">Import</button><button onclick="downloadTemplate()" class="text-[10px] border px-2.5 py-1.5 rounded-full">Template</button></div>
-<p id="importMsg" class="hidden mt-2 p-2 rounded text-[11px] bg-green-50 border"></p>
-</div>
-<div class="card p-3 mb-3">
-<h3 class="font-bold text-[#0A5C36] mb-2 text-[12px]">Add Medicine - Full Form Restored</h3>
-<div class="grid md:grid-cols-5 gap-1.5">
-<input id="mFav" placeholder="Favorite" class="inp text-[11px]" value="Normal"><input id="mName" placeholder="Name *" class="inp text-[11px]"><input id="mInternal" placeholder="Internal Ref" class="inp text-[11px]"><input id="mResp" placeholder="Responsible" class="inp text-[11px]" value="Administrator"><input id="mSales" type="number" step="0.01" placeholder="Sales $ *" class="inp text-[11px]">
-<input id="mCost" type="number" step="0.01" placeholder="Cost $" class="inp text-[11px]"><input id="mQty" type="number" placeholder="Qty" class="inp text-[11px]"><input id="mForecast" type="number" placeholder="Forecasted" class="inp text-[11px]"><input id="mUnit" placeholder="Unit" class="inp text-[11px]"><input id="mExpiry" type="date" class="inp text-[11px]">
-<button onclick="addMed()" class="btn md:col-span-5 py-2.5 text-[11px]">Save Medicine</button>
-</div>
-</div>
-<div class="card p-3">
-<div class="overflow-x-auto"><table class="w-full text-[11px]"><thead class="bg-gray-50 text-gray-600 text-[10px]"><tr><th class="p-2.5 text-left">Name - Click to Edit</th><th class="p-2">Sales $ / SSP</th><th class="p-2">Cost / Profit</th><th class="p-2">Qty</th><th class="p-2">Expiry - Alert 60d</th><th class="p-2">Days Left / Finish 60d</th><th class="p-2">Action</th></tr></thead><tbody id="stockTable"></tbody></table></div>
-</div>
-</div><div id="tab-reports" class="tab-content hidden">
-<!-- ALERTS 60 DAYS - TOP - CLICKABLE TO LIST -->
-<div class="grid md:grid-cols-4 gap-2 mb-3">
-<div onclick="goToStockFilter('Expiring60')" class="alert-card card p-3 bg-red-50 border-red-200 border-l-4 border-l-red-500">
-<p class="text-[10px] text-red-600 font-bold">Expiring ≤60 Days - Alert</p>
-<p id="alertExpiring" class="font-bold text-[20px] text-red-700">0</p>
-<p class="text-[9px] text-gray-500 mt-1">Click to view list →</p>
-</div>
-<div onclick="goToStockFilter('Expired')" class="alert-card card p-3 bg-red-100 border-red-300 border-l-4 border-l-red-700">
-<p class="text-[10px] text-red-800 font-bold">Expired - Blocked</p>
-<p id="alertExpired" class="font-bold text-[20px] text-red-800">0</p>
-<p class="text-[9px] text-gray-500 mt-1">Click to view list →</p>
-</div>
-<div onclick="goToStockFilter('LowStock')" class="alert-card card p-3 bg-orange-50 border-orange-200 border-l-4 border-l-orange-500">
-<p class="text-[10px] text-orange-700 font-bold">Low Stock / Finish in 60d</p>
-<p id="alertLowStock" class="font-bold text-[20px] text-orange-700">0</p>
-<p class="text-[9px] text-gray-500 mt-1">Qty ≤5 or avg finish → Click</p>
-</div>
-<div onclick="goToStockFilter('All')" class="alert-card card p-3 bg-green-50 border-green-200 border-l-4 border-l-green-600">
-<p class="text-[10px] text-green-700 font-bold">Total Stock - Click to view</p>
-<p id="alertTotalStock" class="font-bold text-[20px] text-green-700">0</p>
-<p id="repStockSell" class="font-bold text-[11px] text-green-600">0 SSP</p>
-<p id="repStockProfit" class="font-bold text-[10px] text-[#C8A951]">0 Profit</p>
-</div>
+<div class="card p-3 mb-3"><div class="flex justify-between items-center flex-wrap gap-2"><div><h3 class="font-bold text-[#0A5C36] text-[13px]">Stock Control</h3><p class="text-[10px] text-gray-500 mt-0.5">1$ = <span id="rateInputDisplay">8000</span> SSP - <span id="medsCountDisplay">0</span> items - Alerts 60 Days</p></div><div class="flex gap-1.5 items-center"><button onclick="editRate()" class="btn text-[11px] py-1.5">Edit Rate</button><input id="stockSearch" oninput="renderStock(this.value)" placeholder="Search..." class="inp w-[130px] text-[11px] py-1.5"><select id="expiryFilter" onchange="renderStock(document.getElementById('stockSearch').value)" class="inp w-auto text-[11px] py-1.5"><option value="All">All</option><option value="LowStock">Low Stock</option><option value="Expiring60">Expiring 60 Days</option><option value="Expired">Expired</option></select><button onclick="restoreBackup()" class="border px-2 py-1.5 rounded-full text-[11px]">Restore Backup</button></div></div></div>
+<div class="card p-3 mb-3"><div class="flex gap-1.5"><input type="file" id="bulkFile" accept=".csv,.xlsx,.xls" class="inp text-[11px] py-1.5"><button onclick="importBulk()" class="btn text-[11px] py-1.5">Import</button><button onclick="downloadTemplate()" class="text-[10px] border px-2.5 py-1.5 rounded-full">Template</button></div><p id="importMsg" class="hidden mt-2 p-2 rounded text-[11px] bg-green-50 border"></p></div>
+<div class="card p-3 mb-3"><h3 class="font-bold text-[#0A5C36] mb-2 text-[12px]">Add Medicine</h3><div class="grid md:grid-cols-5 gap-1.5"><input id="mName" placeholder="Name *" class="inp text-[11px]"><input id="mSales" type="number" step="0.01" min="0" placeholder="Sales $ *" class="inp text-[11px]"><input id="mCost" type="number" step="0.01" min="0" placeholder="Cost $" class="inp text-[11px]"><input id="mQty" type="number" min="0" placeholder="Qty" class="inp text-[11px]"><input id="mExpiry" type="date" class="inp text-[11px]"><button onclick="addMed()" class="btn md:col-span-5 py-2.5 text-[11px]">Save Medicine</button></div></div>
+<div class="card p-3"><div class="overflow-x-auto"><table class="w-full text-[11px]"><thead class="bg-gray-50 text-gray-600 text-[10px]"><tr><th class="p-2.5 text-left">Name - Click to Edit</th><th class="p-2">Sales $ / SSP</th><th class="p-2">Cost / Profit</th><th class="p-2">Qty</th><th class="p-2">Expiry - Alert 60d</th><th class="p-2">Days Left</th><th class="p-2">Action</th></tr></thead><tbody id="stockTable"></tbody></table></div><p id="stockCount" class="text-[10px] text-gray-400 mt-2 text-center"></p></div>
 </div>
 
-<div class="grid md:grid-cols-4 gap-2 mb-3">
-<div class="card p-3 text-center"><p class="text-[10px] text-gray-500">Total Medicines</p><p id="repTotalMeds" class="font-bold text-[16px]">0</p></div>
-<div class="card p-3 text-center"><p class="text-[10px] text-gray-500">Stock Buy Value</p><p id="repStockBuy" class="font-bold text-red-600 text-[12px]">0 SSP</p></div>
-<div class="card p-3 text-center clickable bg-[#0A5C36] text-white" onclick="renderDailyReportSameShape(new Date().toISOString().slice(0,10))"><p class="text-[10px] opacity-80">Today - Click</p><p id="repTodaySSP" class="font-bold text-[13px]">0 SSP</p><p id="repTodayProfit" class="text-[10px] text-[#C8A951]">0 Gross • 0 Net</p><p id="repTodayCount" class="text-[9px] opacity-70">0</p></div>
-<div class="card p-3 text-center clickable bg-[#1E40AF] text-white" onclick="showWeeklyDetail()"><p class="text-[10px] opacity-80">7 Days - Click</p><p id="repWeekSSP" class="font-bold text-[13px]">0 SSP</p><p id="repWeekProfit" class="text-[10px] opacity-80">0 Net</p><p id="repWeekCount" class="text-[9px] opacity-70">0</p></div>
+<div id="tab-reports" class="tab-content hidden">
+<div class="card p-4 no-print border-2 border-[#0A5C36]">
+<h3 class="font-bold text-[#0A5C36] text-[14px]">Financial and Stock Reports - Select Date</h3>
+<div class="grid md:grid-cols-5 gap-2 mt-3 items-end">
+<div><label class="text-[11px] font-bold">From Date *</label><input id="repFrom" type="date" class="inp"></div>
+<div><label class="text-[11px] font-bold">To Date *</label><input id="repTo" type="date" class="inp"></div>
+<div><label class="text-[11px] font-bold">Report Type</label><select id="repType" class="inp"><option value="all">Full Report - All</option><option value="financial">Financial - Profit and Loss</option><option value="sales">Sales Report</option><option value="stock">Stock Report</option><option value="shortage">Shortage Report</option><option value="expiry">Expiry Report</option><option value="expenses">Expenses Report</option><option value="debts">Debts and Cash Flow</option></select></div>
+<div><label class="text-[11px] font-bold">Shift</label><select id="repShift" class="inp"><option value="All">All Shifts</option><option value="Morning">Morning</option><option value="Evening">Evening</option></select></div>
+<button onclick="generateReport()" class="btn">Generate Report</button>
 </div>
-<div class="grid md:grid-cols-3 gap-2 mb-3">
-<div class="card p-3 bg-[#5B21B6] text-white clickable" onclick="showMonthlyDetail()"><p class="text-[10px] opacity-80">This Month - Click</p><p id="repMonthSSP" class="font-bold text-[14px]">0 SSP</p><p id="repMonthProfit" class="text-[10px] opacity-80">0 Net</p><p id="repMonthCount" class="text-[9px] opacity-70">0</p></div>
-<div class="card p-3 col-span-2"><p class="text-[10px] text-gray-500">Expected Profit from Stock</p><p id="repStockProfitFull" class="font-bold text-[#0A5C36] text-[14px]">0 SSP</p><p class="text-[9px] text-gray-400">Click alerts above to view expiring/low stock lists</p></div>
+<div class="flex gap-2 mt-3 flex-wrap">
+<button onclick="setRepQuick('today')" class="border px-3 py-1.5 rounded-full text-[11px]">Today</button>
+<button onclick="setRepQuick('week')" class="border px-3 py-1.5 rounded-full text-[11px]">Last 7 Days</button>
+<button onclick="setRepQuick('month')" class="border px-3 py-1.5 rounded-full text-[11px]">This Month</button>
+<button onclick="setRepQuick('year')" class="border px-3 py-1.5 rounded-full text-[11px]">This Year</button>
+<button onclick="printReport()" class="btn bg-[#1E40AF] text-[11px]">Download PDF / Print</button>
+<button onclick="exportReportExcel()" class="btn bg-[#C8A951] text-black text-[11px]">Export Excel</button>
 </div>
-
-<div class="card p-3">
-<div class="flex justify-between items-center mb-2"><h3 class="font-bold text-[#0A5C36] text-[12px]">Daily Sales - Net = Gross - Expenses - Click row → Stock</h3><div class="flex gap-1"><input id="dailyReportDate" type="date" class="inp w-auto text-[10px] py-1"><button onclick="renderDailyReportSameShape(document.getElementById('dailyReportDate').value)" class="btn text-[10px] py-1">Show</button><button onclick="renderDailyReportSameShape(new Date().toISOString().slice(0,10))" class="border px-2 py-1 rounded-full text-[10px]">Today</button></div></div>
-<div class="overflow-x-auto"><table class="w-full text-[10px]"><thead class="bg-[#0A5C36] text-white"><tr><th class="p-1.5 text-left">#</th><th class="p-1.5 text-left">Name</th><th class="p-1.5">Qty</th><th class="p-1.5">Sales</th><th class="p-1.5">Profit</th><th class="p-1.5">Stock</th></tr></thead><tbody id="dailyReportTableSameShape"></tbody></table></div>
+<p class="text-[11px] text-gray-500 mt-2">For one day only, put the same day in From and To. Open this page in Chrome for PDF to work.</p>
+<p id="repError" class="hidden text-[12px] font-bold text-red-600 bg-red-50 border p-2 rounded-lg mt-2"></p>
 </div>
-
-<div class="card p-3 mt-3">
-<h3 class="font-bold text-[#0A5C36] text-[12px] mb-2">Monthly Calendar - Accounting - Chart Restored - Click date for detail</h3>
-<div class="grid md:grid-cols-2 gap-3"><div class="overflow-auto max-h-[35vh] border rounded-lg"><table class="w-full text-[10px]"><thead class="bg-[#0A5C36] text-white sticky top-0"><tr><th class="p-1.5 text-left">Date - Click</th><th>Morning</th><th>Evening</th><th>Total</th><th>Net Profit</th></tr></thead><tbody id="monthlyTable"></tbody></table></div><div><canvas id="monthlyChart" style="max-height:300px"></canvas><p class="text-[9px] text-gray-400 mt-1 text-center">Sales vs Net Profit - After Expenses - Chart Restored</p></div></div>
-<div id="dailyDetailBox" class="hidden mt-2 p-3 bg-[#FFFBEB] border rounded-lg"></div>
+<div id="reportPaper" class="card p-4 mt-3">
+<div class="flex items-center gap-3">
+<img src="logo.png" class="w-[60px] h-[60px] object-contain border rounded-xl p-1 bg-white" onerror="this.style.display='none'">
+<div><h1 class="font-bold text-[#0A5C36] text-[20px] leading-none">THE GRACE PHARMACY</h1><p class="text-[11px] text-gray-500">Juba, South Sudan - Official Financial and Stock Report</p></div>
+<div class="ml-auto text-right"><p id="rTitle" class="font-bold text-[13px]">FULL REPORT</p><p id="rPeriod" class="text-[11px] text-gray-500">Select dates and click Generate</p></div>
+</div><hr class="my-3">
+<div id="repCards"></div>
+<div id="repContent"><p class="text-center py-6 text-gray-500 text-[13px]">Select dates above and click Generate Report.</p></div>
+<div class="flex justify-between mt-8 text-[12px]"><span>Prepared By: ______________</span><span>Accountant: ______________</span><span>Manager: ______________</span></div>
 </div>
+<div class="grid md:grid-cols-4 gap-2 mt-3">
+<div onclick="goToStockFilter('Expiring60')" class="card p-3 bg-red-50 border-red-200 cursor-pointer"><p class="text-[10px] text-red-600 font-bold">Expiring 60 Days</p><p id="alertExpiring" class="font-bold text-[20px] text-red-700">0</p></div>
+<div onclick="goToStockFilter('Expired')" class="card p-3 bg-red-100 cursor-pointer"><p class="text-[10px] text-red-800 font-bold">Expired - Blocked</p><p id="alertExpired" class="font-bold text-[20px] text-red-800">0</p></div>
+<div onclick="goToStockFilter('LowStock')" class="card p-3 bg-orange-50 cursor-pointer"><p class="text-[10px] text-orange-700 font-bold">Low Stock</p><p id="alertLowStock" class="font-bold text-[20px] text-orange-700">0</p></div>
+<div class="card p-3 bg-green-50"><p class="text-[10px] text-green-700 font-bold">Total Stock Value</p><p id="alertTotalStock" class="font-bold text-[14px] text-green-700">0 SSP</p></div>
+</div>
+<div class="card p-3 mt-3"><h3 class="font-bold text-[#0A5C36] text-[12px] mb-2">Daily Sales This Month</h3><div id="dailyBars"></div></div>
 </div>
 
 <div id="tab-shifts" class="tab-content hidden">
 <div class="grid md:grid-cols-2 gap-2">
-<div id="morningShiftCard" class="card p-3 border-l-4 border-[#FCD34D]"><h4 class="font-bold text-[12px]">Morning • 8AM-2PM</h4><div class="grid grid-cols-3 gap-1.5 mt-2 text-[10px]"><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Sales</p><p id="morningSales" class="font-bold">0</p></div><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Trans</p><p id="morningTrans" class="font-bold">0</p></div><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Net</p><p id="morningProfit" class="font-bold text-green-600">0</p></div></div></div>
-<div id="eveningShiftCard" class="card p-3 border-l-4 border-[#7C3AED]"><h4 class="font-bold text-[12px]">Evening • 2PM-9PM</h4><div class="grid grid-cols-3 gap-1.5 mt-2 text-[10px]"><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Sales</p><p id="eveningSales" class="font-bold">0</p></div><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Trans</p><p id="eveningTrans" class="font-bold">0</p></div><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Net</p><p id="eveningProfit" class="font-bold text-green-600">0</p></div></div></div>
+<div id="morningShiftCard" class="card p-3 border-l-4 border-[#FCD34D]"><h4 class="font-bold text-[12px]">Morning - 8AM-2PM</h4><div class="grid grid-cols-3 gap-1.5 mt-2 text-[10px]"><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Sales</p><p id="morningSales" class="font-bold">0</p></div><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Trans</p><p id="morningTrans" class="font-bold">0</p></div><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Net</p><p id="morningProfit" class="font-bold text-green-600">0</p></div></div></div>
+<div id="eveningShiftCard" class="card p-3 border-l-4 border-[#7C3AED]"><h4 class="font-bold text-[12px]">Evening - 2PM-9PM</h4><div class="grid grid-cols-3 gap-1.5 mt-2 text-[10px]"><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Sales</p><p id="eveningSales" class="font-bold">0</p></div><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Trans</p><p id="eveningTrans" class="font-bold">0</p></div><div class="bg-gray-50 p-1.5 rounded-lg text-center"><p>Net</p><p id="eveningProfit" class="font-bold text-green-600">0</p></div></div></div>
 </div>
-<div class="card p-3 mt-3"><h4 class="font-bold text-[#0A5C36] text-[11px]">Closed Reports - Net Cash = Sales - Expenses + Receivable - Payable - Click row for daily detail</h4><div class="overflow-x-auto mt-2"><table class="w-full text-[10px]"><thead class="bg-[#0A5C36] text-white"><tr><th class="p-1.5 text-left">Date - Click</th><th>Shift</th><th>Cashier</th><th>Sales</th><th>Profit</th><th>Trans</th><th>Expenses</th><th>Net Cash</th></tr></thead><tbody id="shiftReportsTable"></tbody></table></div></div>
+<div class="card p-3 mt-3"><h4 class="font-bold text-[#0A5C36] text-[11px]">Closed Reports - Net Cash = Sales - Expenses + Receivable - Payable</h4><div class="overflow-x-auto mt-2"><table class="w-full text-[10px]"><thead class="bg-[#0A5C36] text-white"><tr><th class="p-1.5 text-left">Date</th><th>Shift</th><th>Cashier</th><th>Sales</th><th>Profit</th><th>Trans</th><th>Expenses</th><th>Net Cash</th></tr></thead><tbody id="shiftReportsTable"></tbody></table></div></div>
 </div>
 
 <div id="tab-expenses" class="tab-content hidden">
-<div class="card p-3">
-<div class="flex justify-between items-center"><h3 class="font-bold text-[#0A5C36] text-[12px]">Expenses - Deducted from Profit - Click date for detail - Full History Restored</h3><span id="expTotalBadge" class="badge bg-gray-100 text-[10px]">0 Expenses</span></div>
-<div class="grid md:grid-cols-5 gap-1.5 mt-3">
-<input id="expTitle" placeholder="Title *" class="inp text-[11px]"><input id="expAmount" type="number" placeholder="Amount SSP *" class="inp text-[11px]"><input id="expDate" type="date" class="inp text-[11px]"><select id="expCat" class="inp text-[11px]"><option>General</option><option>Rent</option><option>Transport</option><option>Salaries</option><option>Utilities</option><option>Purchase</option><option>Supplier Payment</option></select><button onclick="addExpense()" class="btn text-[11px]">Add Expense</button>
-</div>
-</div>
-<div class="card p-0 mt-3 overflow-hidden">
-<div class="p-2.5 border-b bg-gray-50 flex justify-between items-center"><h4 class="font-bold text-[#0A5C36] text-[11px]">Expenses History • Affects Net Profit • Sorted by Date • Click Date → Reports</h4></div>
-<div class="overflow-x-auto max-h-[65vh]"><table class="w-full text-[11px]"><thead class="bg-[#0A5C36] text-white sticky top-0 text-[10px] uppercase"><tr><th class="p-2.5 text-left">Date - Click</th><th class="p-2.5 text-left">Title & Category</th><th class="p-2.5">Amount</th><th class="p-2.5">Shift</th><th class="p-2.5">By</th><th class="p-2.5">Action</th></tr></thead><tbody id="expTable" class="divide-y"></tbody></table></div>
-<div id="expDailyDetail" class="hidden border-t bg-[#FFFBEB] p-3"></div>
-</div>
+<div class="card p-3"><div class="flex justify-between items-center"><h3 class="font-bold text-[#0A5C36] text-[12px]">Expenses - Deducted from Profit</h3><span id="expTotalBadge" class="badge bg-gray-100 text-[10px]">0 Expenses</span></div>
+<div class="grid md:grid-cols-5 gap-1.5 mt-3"><input id="expTitle" placeholder="Title *" class="inp text-[11px]"><input id="expAmount" type="number" min="1" placeholder="Amount SSP *" class="inp text-[11px]"><input id="expDate" type="date" class="inp text-[11px]"><select id="expCat" class="inp text-[11px]"><option>General</option><option>Rent</option><option>Transport</option><option>Salaries</option><option>Utilities</option><option>Purchase</option><option>Supplier Payment</option></select><button onclick="addExpense()" class="btn text-[11px]">Add Expense</button></div></div>
+<div class="card p-0 mt-3 overflow-hidden"><div class="overflow-x-auto max-h-[65vh]"><table class="w-full text-[11px]"><thead class="bg-[#0A5C36] text-white sticky top-0 text-[10px]"><tr><th class="p-2.5 text-left">Date</th><th class="p-2.5 text-left">Title and Category</th><th class="p-2.5">Amount</th><th class="p-2.5">Shift</th><th class="p-2.5">By</th><th class="p-2.5">Action</th></tr></thead><tbody id="expTable"></tbody></table></div></div>
 </div>
 
 <div id="tab-debts" class="tab-content hidden">
-<div class="card p-3">
-<div class="flex justify-between items-center flex-wrap gap-2">
-<div><h3 class="font-bold text-[#0A5C36] text-[13px]">Debts - Receivable & Payable - Cash Flow - Full Restored</h3><p class="text-[10px] text-gray-500">Receivable = Cash In • Payable = Cash Out + Expense - Click row to pay</p></div>
-<div class="flex gap-1.5 flex-wrap">
-<span id="debtReceivableBadge" class="badge bg-blue-100 text-blue-700 text-[10px]">Receivable: 0 SSP</span>
-<span id="debtPayableBadge" class="badge bg-red-100 text-red-700 text-[10px]">Payable: 0 SSP</span>
-<span id="debtBalanceBadge" class="badge bg-[#0A5C36] text-white text-[10px]">Net: 0 SSP</span>
-</div>
-</div>
-<div class="grid md:grid-cols-6 gap-1.5 mt-3">
-<select id="debtType" class="inp text-[11px]"><option value="receivable">Receivable - Cash In</option><option value="payable">Payable - Cash Out + Expense</option></select>
-<input id="debtParty" placeholder="Name *" class="inp text-[11px]">
-<input id="debtAmount" type="number" placeholder="Total SSP *" class="inp text-[11px]">
-<input id="debtPaid" type="number" placeholder="Paid" class="inp text-[11px]" value="0">
-<input id="debtDate" type="date" class="inp text-[11px]">
-<input id="debtPhone" placeholder="Phone" class="inp text-[11px]">
-</div>
-<div class="grid md:grid-cols-4 gap-1.5 mt-1.5">
-<input id="debtNote" placeholder="Note" class="inp md:col-span-3 text-[11px]">
-<button onclick="addDebt()" class="btn py-2 text-[11px]">Add Debt</button>
-</div>
-</div>
-<div class="grid md:grid-cols-2 gap-3 mt-3">
-<div class="card p-0 overflow-hidden border-t-4 border-blue-500">
-<div class="p-2.5 bg-blue-50 flex justify-between items-center"><h4 class="font-bold text-blue-700 text-[11px]">💰 Receivable - Cash In - Click to Receive</h4><span id="receivableTotal" class="font-bold text-[11px]">0 SSP</span></div>
-<div class="overflow-x-auto max-h-[45vh]"><table class="w-full text-[11px]"><thead class="bg-blue-600 text-white sticky top-0 text-[9px] uppercase"><tr><th class="p-2 text-left">Date / Party</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Action</th></tr></thead><tbody id="debtReceivableTable"></tbody></table></div>
-</div>
-<div class="card p-0 overflow-hidden border-t-4 border-red-500">
-<div class="p-2.5 bg-red-50 flex justify-between items-center"><h4 class="font-bold text-red-700 text-[11px]">💸 Payable - Cash Out + Expense - Click to Pay</h4><span id="payableTotal" class="font-bold text-[11px]">0 SSP</span></div>
-<div class="overflow-x-auto max-h-[45vh]"><table class="w-full text-[11px]"><thead class="bg-red-600 text-white sticky top-0 text-[9px] uppercase"><tr><th class="p-2 text-left">Date / Party</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Action</th></tr></thead><tbody id="debtPayableTable"></tbody></table></div>
-</div>
-</div>
-<div class="card p-3 mt-3">
-<h4 class="font-bold text-[#0A5C36] text-[11px]">Recent Payments - Click row → Reports</h4>
-<div class="overflow-x-auto mt-2"><table class="w-full text-[10px]"><thead class="bg-gray-50"><tr><th class="p-1.5 text-left">Date - Click</th><th class="p-1.5 text-left">Party</th><th>Type</th><th>Paid</th><th>Remaining</th><th>By</th></tr></thead><tbody id="debtPaymentsTable"></tbody></table></div>
-</div>
+<div class="card p-3"><div class="flex justify-between items-center flex-wrap gap-2"><div><h3 class="font-bold text-[#0A5C36] text-[13px]">Debts - Receivable and Payable</h3><p class="text-[10px] text-gray-500">Receivable = Cash In - Payable = Cash Out + Expense</p></div><div class="flex gap-1.5"><span id="debtReceivableBadge" class="badge bg-blue-100 text-blue-700 text-[10px]">Receivable: 0 SSP</span><span id="debtPayableBadge" class="badge bg-red-100 text-red-700 text-[10px]">Payable: 0 SSP</span></div></div>
+<div class="grid md:grid-cols-6 gap-1.5 mt-3"><select id="debtType" class="inp text-[11px]"><option value="receivable">Receivable - Cash In</option><option value="payable">Payable - Cash Out + Expense</option></select><input id="debtParty" placeholder="Name *" class="inp text-[11px]"><input id="debtAmount" type="number" min="1" placeholder="Total SSP *" class="inp text-[11px]"><input id="debtPaid" type="number" min="0" placeholder="Paid" class="inp text-[11px]" value="0"><input id="debtDate" type="date" class="inp text-[11px]"><input id="debtPhone" placeholder="Phone" class="inp text-[11px]"></div>
+<div class="grid md:grid-cols-4 gap-1.5 mt-1.5"><input id="debtNote" placeholder="Note" class="inp md:col-span-3 text-[11px]"><button onclick="addDebt()" class="btn py-2 text-[11px]">Add Debt</button></div></div>
+<div class="grid md:grid-cols-2 gap-3 mt-3"><div class="card p-0 overflow-hidden"><div class="p-2.5 bg-blue-50 flex justify-between"><h4 class="font-bold text-blue-700 text-[11px]">Receivable - Cash In</h4><span id="receivableTotal" class="font-bold text-[11px]">0 SSP</span></div><div class="overflow-x-auto max-h-[45vh]"><table class="w-full text-[11px]"><thead class="bg-blue-600 text-white text-[9px]"><tr><th class="p-2 text-left">Date / Party</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Action</th></tr></thead><tbody id="debtReceivableTable"></tbody></table></div></div>
+<div class="card p-0 overflow-hidden"><div class="p-2.5 bg-red-50 flex justify-between"><h4 class="font-bold text-red-700 text-[11px]">Payable - Cash Out</h4><span id="payableTotal" class="font-bold text-[11px]">0 SSP</span></div><div class="overflow-x-auto max-h-[45vh]"><table class="w-full text-[11px]"><thead class="bg-red-600 text-white text-[9px]"><tr><th class="p-2 text-left">Date / Party</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Action</th></tr></thead><tbody id="debtPayableTable"></tbody></table></div></div></div>
 </div>
 
 <div id="tab-purchases" class="tab-content hidden">
-<div class="card p-3">
-<div class="flex justify-between items-center mb-2"><h3 class="font-bold text-[#0A5C36] text-[12px]">Purchase Order - Full Restored</h3><div class="flex gap-1"><input id="soSupplier" placeholder="Supplier" class="inp w-[100px] text-[11px] py-1"><button onclick="soAddRow()" class="btn text-[11px] py-1">+ Row</button></div></div>
-<div class="overflow-x-auto border rounded-lg"><table class="w-full text-[11px]"><thead class="bg-gray-100"><tr><th class="p-1.5 text-left">Item</th><th class="p-1.5">Qty</th><th class="p-1.5">Rate $</th><th class="p-1.5">Amount $</th><th class="p-1.5">Expiry</th><th></th></tr></thead><tbody id="soTableBody"></tbody><tfoot class="bg-gray-50 font-bold"><tr><td colspan="3" class="p-2 text-right text-[11px]">Total</td><td class="p-2"><span id="soTotalUSD" class="text-[11px]">USD 0</span><br><span id="soTotalSSP" class="text-[9px]">0 SSP</span></td><td colspan="2"></td></tr></tfoot></table></div>
-<div class="flex gap-1.5 mt-2"><button onclick="saveSalesOrder()" class="btn flex-1 py-2.5 text-[11px]">Save to Stock</button><button onclick="clearSalesOrder()" class="border px-3 py-2.5 rounded-lg text-[11px]">Clear</button></div>
-</div>
+<div class="card p-3"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-[#0A5C36] text-[12px]">Purchase Order</h3><div class="flex gap-1"><input id="soSupplier" placeholder="Supplier" class="inp w-[120px] text-[11px] py-1"><button onclick="soAddRow()" class="btn text-[11px] py-1">+ Row</button></div></div>
+<div class="overflow-x-auto border rounded-lg"><table class="w-full text-[11px]"><thead class="bg-gray-100"><tr><th class="p-1.5 text-left">Item</th><th class="p-1.5">Qty</th><th class="p-1.5">Cost $</th><th class="p-1.5">Sell $</th><th class="p-1.5">Amount $</th><th class="p-1.5">Expiry</th><th></th></tr></thead><tbody id="soTableBody"></tbody><tfoot class="bg-gray-50 font-bold"><tr><td colspan="4" class="p-2 text-right text-[11px]">Total Cost</td><td class="p-2"><span id="soTotalUSD">USD 0</span><br><span id="soTotalSSP" class="text-[9px]">0 SSP</span></td><td colspan="2"></td></tr></tfoot></table></div>
+<div class="flex gap-1.5 mt-2"><button onclick="saveSalesOrder()" class="btn flex-1 py-2.5 text-[11px]">Save to Stock</button><button onclick="clearSalesOrder()" class="border px-3 py-2.5 rounded-lg text-[11px]">Clear</button></div></div>
 </div>
 
-<!-- MODALS RESTORED -->
-<div id="editMedModal" class="hidden fixed inset-0 bg-black/60 z-[70] flex items-center justify-center p-4">
-<div class="card p-4 w-full max-w-sm shadow-2xl">
-<h3 class="font-bold text-[#0A5C36] text-[13px]">Edit Medicine - Full Restored</h3>
-<p id="editMedName" class="text-[11px] text-gray-500 mt-1 font-bold">-</p>
-<div class="grid grid-cols-2 gap-2 mt-3">
-<div><label class="text-[10px] font-bold text-gray-600">Sales $</label><input id="editSales" type="number" step="0.01" class="inp mt-1 text-[11px]"></div>
-<div><label class="text-[10px] font-bold text-gray-600">Cost $</label><input id="editCost" type="number" step="0.01" class="inp mt-1 text-[11px]"></div>
-<div><label class="text-[10px] font-bold text-gray-600">Quantity</label><input id="editQty" type="number" class="inp mt-1 text-[11px]"></div>
-<div><label class="text-[10px] font-bold text-[#0A5C36]">Expiry - Alert 60d</label><input id="editExpiry" type="date" class="inp mt-1 border-[#C8A951] text-[11px]"></div>
-</div>
-<div class="flex gap-1.5 mt-4">
-<button onclick="closeEditMed()" class="flex-1 border bg-gray-50 px-3 py-2.5 rounded-lg font-bold text-[11px]">Back</button>
-<button onclick="saveEditMed()" class="flex-1 btn py-2.5 text-[11px]">Save Changes</button>
-</div>
-</div>
-</div>
-
-<div id="payDebtModal" class="hidden fixed inset-0 bg-black/60 z-[80] flex items-center justify-center p-4">
-<div class="card p-4 w-full max-w-sm shadow-2xl">
-<h3 class="font-bold text-[#0A5C36] text-[12px]">Record Payment - Updates Cash & Accounting</h3>
-<p id="payDebtName" class="text-[11px] text-gray-500 mt-1 font-bold">-</p>
-<div class="mt-3 space-y-2">
-<div class="p-2 bg-gray-50 rounded-lg border"><p class="text-[10px] text-gray-500">Remaining Balance</p><p id="payDebtBalance" class="font-bold text-[16px]">0 SSP</p></div>
-<div><label class="text-[10px] font-bold">Payment Amount SSP *</label><input id="payDebtAmount" type="number" class="inp mt-1 font-bold text-[12px]" placeholder="e.g., 50000"></div>
-<div><label class="text-[10px] font-bold">Payment Date</label><input id="payDebtPayDate" type="date" class="inp mt-1 text-[11px]"></div>
-<div><label class="text-[10px] font-bold">Note - Payable added as Expense</label><input id="payDebtNote" placeholder="Cash / Bank transfer..." class="inp mt-1 text-[11px]"></div>
-</div>
-<div class="flex gap-1.5 mt-4">
-<button onclick="closePayDebt()" class="flex-1 border bg-gray-50 px-3 py-2.5 rounded-lg font-bold text-[11px]">Back</button>
-<button onclick="savePayDebt()" class="flex-1 btn py-2.5 text-[11px] bg-[#0A5C36]">Save Payment</button>
-</div>
-</div>
-</div>
+<div id="editMedModal" class="hidden fixed inset-0 bg-black/60 z-[70] flex items-center justify-center p-4"><div class="card p-4 w-full max-w-sm"><h3 class="font-bold text-[#0A5C36] text-[13px]">Edit Medicine</h3><p id="editMedName" class="text-[11px] text-gray-500 mt-1 font-bold">-</p><div class="grid grid-cols-2 gap-2 mt-3"><div><label class="text-[10px] font-bold">Sales $</label><input id="editSales" type="number" step="0.01" min="0" class="inp mt-1"></div><div><label class="text-[10px] font-bold">Cost $</label><input id="editCost" type="number" step="0.01" min="0" class="inp mt-1"></div><div><label class="text-[10px] font-bold">Quantity</label><input id="editQty" type="number" min="0" class="inp mt-1"></div><div><label class="text-[10px] font-bold">Expiry</label><input id="editExpiry" type="date" class="inp mt-1"></div></div><div class="flex gap-1.5 mt-4"><button onclick="closeEditMed()" class="flex-1 border bg-gray-50 px-3 py-2.5 rounded-lg font-bold text-[11px]">Back</button><button onclick="saveEditMed()" class="flex-1 btn py-2.5 text-[11px]">Save Changes</button></div></div></div>
+<div id="payDebtModal" class="hidden fixed inset-0 bg-black/60 z-[80] flex items-center justify-center p-4"><div class="card p-4 w-full max-w-sm"><h3 class="font-bold text-[#0A5C36] text-[12px]">Record Payment</h3><p id="payDebtName" class="text-[11px] text-gray-500 mt-1 font-bold">-</p><div class="mt-3 space-y-2"><div class="p-2 bg-gray-50 rounded-lg border"><p class="text-[10px] text-gray-500">Remaining Balance</p><p id="payDebtBalance" class="font-bold text-[16px]">0 SSP</p></div><div><label class="text-[10px] font-bold">Payment Amount SSP *</label><input id="payDebtAmount" type="number" min="1" class="inp mt-1 font-bold"></div><div><label class="text-[10px] font-bold">Payment Date</label><input id="payDebtPayDate" type="date" class="inp mt-1"></div><div><label class="text-[10px] font-bold">Note</label><input id="payDebtNote" placeholder="Cash / Bank transfer..." class="inp mt-1"></div></div><div class="flex gap-1.5 mt-4"><button onclick="closePayDebt()" class="flex-1 border bg-gray-50 px-3 py-2.5 rounded-lg font-bold text-[11px]">Back</button><button onclick="savePayDebt()" class="flex-1 btn py-2.5 text-[11px]">Save Payment</button></div></div></div>
 
 </main>
-<footer class="bg-[#0A5C36] text-white mt-6"><div class="max-w-[1420px] mx-auto px-3 py-2 flex justify-between text-[10px]"><span>© 2026 The Grace Pharmacy - V18.2.1 Fix - Alerts 60d + Chart Restored + Full Features</span><span>Professional • English • Clean • Clickable → Lists</span></div></footer>
-</div><script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, addDoc, setDoc, doc, getDocs, deleteDoc, query, orderBy, limit, serverTimestamp, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-const firebaseConfig = { apiKey: "AIzaSyD14R3WMA_x_r5AaUQismNciaiLQFowgMc", authDomain: "the-grace-78e6c.firebaseapp.com", projectId: "the-grace-78e6c", storageBucket: "the-grace-78e6c.firebasestorage.app", messagingSenderId: "155088026492", appId: "1:155088026492:web:c4b08420f69e36145b42f9" };
-let db, firebaseEnabled=false;
-try{ const app=initializeApp(firebaseConfig); db=getFirestore(app); firebaseEnabled=true; }catch(e){}
-function esc(s){ if(!s) return ''; const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
-function safeId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6).toUpperCase(); }
-function sanitizeStr(str,max=200){ if(!str) return ''; return String(str).slice(0,max).replace(/[<>]/g,'').trim(); }
-let currentUser=JSON.parse(localStorage.getItem('gp_user')||'null');
-const USERS_HASH={'admin':{hash:'GraceAdmin@2026!',shift:'Admin'},'cashier.morning':{hash:'GraceMorning2026',shift:'Morning'},'cashier.evening':{hash:'GraceEvening2026',shift:'Evening'}};
-let meds=JSON.parse(localStorage.getItem('gp_meds')||'[]'); 
-let cart=[]; 
-let rate=parseInt(localStorage.getItem('gp_rate')||'8000');
-let auditLog=JSON.parse(localStorage.getItem('gp_audit')||'[]'); 
-let expenses=JSON.parse(localStorage.getItem('gp_expenses')||'[]'); 
-let sales=JSON.parse(localStorage.getItem('gp_sales')||'[]'); 
-let shiftReports=JSON.parse(localStorage.getItem('gp_shift_reports')||'[]');
-let debts=JSON.parse(localStorage.getItem('gp_debts')||'[]');
-let debtPayments=JSON.parse(localStorage.getItem('gp_debt_payments')||'[]');
-let pendingConfirmAction=null; 
-let monthlyChartInstance=null; 
-let editingMedId=null;
-let payingDebtId=null;
-function getJubaTime(){ const now=new Date(); const utc=now.getTime()+(now.getTimezoneOffset()*60000); return new Date(utc+(2*3600000)); }
-function getCurrentShiftByTime(){ const juba=getJubaTime(); const h=juba.getHours(); const m=juba.getMinutes(); const totalMin=h*60+m; if(totalMin>=480 && totalMin<840) return 'Morning'; if(totalMin>=840 && totalMin<1260) return 'Evening'; if(totalMin<480) return 'Morning'; return 'Evening'; }
-function formatJubaTime(){ const j=getJubaTime(); return j.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:true})+' Juba'; }
-window.togglePass=()=>{ const p=document.getElementById('p'); p.type=p.type==='password'?'text':'password'; };
-window.doLogin=()=>{ const u=document.getElementById('u').value.trim().toLowerCase(); const p=document.getElementById('p').value; const errorEl=document.getElementById('loginError'); if(!USERS_HASH[u]||USERS_HASH[u].hash!==p){ errorEl.textContent='Invalid username or password.'; errorEl.classList.remove('hidden'); return;} currentUser={username:u,shift:USERS_HASH[u].shift}; localStorage.setItem('gp_user',JSON.stringify(currentUser)); location.reload(); };
-window.doLogout=()=>{ localStorage.removeItem('gp_user'); location.reload(); };
-window.showModal=(title,body,showCancel=false,onConfirm=null)=>{ document.getElementById('modalTitle').textContent=title; document.getElementById('modalBody').innerHTML=body; const cancel=document.getElementById('modalCancel'); if(showCancel) cancel.classList.remove('hidden'); else cancel.classList.add('hidden'); document.getElementById('customModal').classList.remove('hidden'); pendingConfirmAction=onConfirm; };
-window.closeModal=(confirmed)=>{ document.getElementById('customModal').classList.add('hidden'); if(confirmed && typeof pendingConfirmAction==='function') pendingConfirmAction(); pendingConfirmAction=null; };
-async function addAudit(a,d,profit=0){ const e={time:new Date().toISOString(),user:currentUser?.username||'system',shift:currentUser?.shift||'-',jubaShift:getCurrentShiftByTime(),action:a,details:d,profit,rate}; auditLog.unshift(e); localStorage.setItem('gp_audit',JSON.stringify(auditLog.slice(0,500))); if(firebaseEnabled){ try{ await addDoc(collection(db,'audit'),{...e,ts:serverTimestamp()}); }catch(e){} } }
-async function loadRateFromFirebase(){ try{ if(!firebaseEnabled){ updateRateUI(); return; } const docRef=doc(db,'settings','dollarRate'); const snap=await getDoc(docRef); if(snap.exists()){ const data=snap.data(); if(data.rate && data.rate>=1000){ rate=parseInt(data.rate); localStorage.setItem('gp_rate',String(rate)); } } }catch(e){} updateRateUI(); }
-function updateRateUI(){ const set=(id,txt)=>{ const el=document.getElementById(id); if(el) el.textContent=txt; }; set('posRate', rate.toLocaleString()+' SSP'); set('rateBadgeHeader', 'Rate: '+rate.toLocaleString()+' SSP'); set('rateInputDisplay', rate.toLocaleString()); set('medsCountDisplay', meds.length); renderStock(document.getElementById('stockSearch')?.value||''); renderCart(); if(typeof renderReports==='function') renderReports(); }
-window.editRate=()=>{ if(currentUser?.shift!=='Admin'){ showModal('Access Denied','Only Admin can edit rate.'); return; } showModal('Edit Dollar Rate',`<div class="space-y-3"><div class="p-3 bg-gray-50 border rounded-xl"><p class="text-[11px] text-gray-500">Current Rate</p><p class="font-bold text-[18px]">${rate.toLocaleString()} SSP</p></div><div><label class="text-[12px] font-bold">New Rate 1$ = ? SSP</label><input id="newRateInputModal" type="number" min="1000" step="100" value="${rate}" class="inp mt-1 font-bold"></div></div>`,true,async()=>{ const newRateVal=parseInt(document.getElementById('newRateInputModal')?.value||'0'); if(!newRateVal || newRateVal<1000){ showModal('Error','Rate must be >= 1000'); return; } await saveRateValue(newRateVal); }); };
-async function saveRateValue(newRate){ const oldRate=rate; if(!confirm(`Change Rate ${oldRate} -> ${newRate} ? All ${meds.length} meds will be recalculated.`)) return; rate=newRate; localStorage.setItem('gp_rate', String(rate)); for(let m of meds){ m.buy=Math.round(m.cost * rate); m.sell=Math.round(m.salesPrice * rate); if(firebaseEnabled){ try{ await setDoc(doc(db,'meds',m.id), {...m, ts:serverTimestamp()}); }catch(e){} } } localStorage.setItem('gp_meds', JSON.stringify(meds)); if(firebaseEnabled){ try{ await setDoc(doc(db,'settings','dollarRate'), {rate: newRate, by: currentUser.username, date: new Date().toISOString(), oldRate, ts:serverTimestamp()}); }catch(e){} } await addAudit('EDIT_RATE',`Rate ${oldRate} -> ${newRate}`,0); updateRateUI(); showModal('Rate Updated',`Rate changed from ${oldRate} to ${newRate} SSP`); }
-window.showTab=(t)=>{ document.querySelectorAll('.tab-content').forEach(x=>x.classList.add('hidden')); document.getElementById('tab-'+t)?.classList.remove('hidden'); document.querySelectorAll('.tab-btn').forEach(b=>{ b.classList.remove('tabA'); b.classList.add('tabN'); }); const active=document.querySelector(`[data-tab="${t}"]`); if(active){ active.classList.remove('tabN'); active.classList.add('tabA'); } if(t==='pos') setTimeout(()=>{ searchMeds(''); },150); if(t==='reports') renderReports(); if(t==='shifts') loadShiftReports(); if(t==='expenses') renderExpenses(); if(t==='stock') renderStock(); if(t==='debts') renderDebts(); };
-function usd(s){ return (s/rate).toFixed(2); }
-function getExpiryStatus(d){ if(!d) return {text:'No Expiry',cls:'bg-green-50 text-green-700',days:9999,row:''}; const t=new Date(); t.setHours(0,0,0,0); const e=new Date(d); e.setHours(0,0,0,0); if(isNaN(e.getTime())) return {text:'No Expiry',cls:'bg-green-50 text-green-700',days:9999,row:''}; const diff=Math.ceil((e-t)/86400000); if(diff<0) return {text:`Expired ${diff}d`,cls:'bg-red-100 text-red-700',days:diff,row:'bg-red-50'}; if(diff<=30) return {text:`Critical ${diff}d`,cls:'bg-red-100 text-red-700',days:diff,row:'bg-red-50'}; if(diff<=60) return {text:`Warning ${diff}d`,cls:'bg-orange-100 text-orange-700',days:diff,row:'bg-orange-50'}; return {text:`${diff}d Safe`,cls:'bg-green-50 text-green-700',days:diff,row:''}; }
-function getAvgDailySales(medId){ const thirtyDaysAgo=new Date(); thirtyDaysAgo.setDate(thirtyDaysAgo.getDate()-30); let qtySold=0; sales.forEach(s=>{ if(new Date(s.date)>=thirtyDaysAgo){ (s.items||[]).forEach(it=>{ if(it.id===medId) qtySold+=it.qty||0; }); } }); return qtySold/30; }
-function getStockDaysLeft(med){ const avg=getAvgDailySales(med.id); if(avg<=0) return 9999; return Math.floor(med.qty/avg); }
-window.goToStockFilter=(type)=>{ const filterEl=document.getElementById('expiryFilter'); if(filterEl) filterEl.value=type; showTab('stock'); renderStock(); };
-window.showWeeklyDetail=()=>{ const weekAgo=new Date(); weekAgo.setDate(weekAgo.getDate()-7); const count=sales.filter(s=>new Date(s.date)>=weekAgo).length; showModal('Last 7 Days - Click date for detail',`Total transactions last 7 days: ${count}<br>Click any date in monthly calendar to view detail list.`); };
-window.showMonthlyDetail=()=>{ const today=new Date().toISOString().slice(0,7); const count=sales.filter(s=>s.date.slice(0,7)===today).length; showModal('This Month - Click date',`Monthly total: ${count} transactions<br>Click any date in monthly table for detail.`); };
-async function loadMedsFB(){ if(!firebaseEnabled){ renderStock(); if(currentUser) searchMeds(''); return; } try{ const q=query(collection(db,'meds'), orderBy('date','desc'), limit(500)); const snap=await getDocs(q); if(snap.size>0){ meds=snap.docs.map(d=>d.data()); localStorage.setItem('gp_meds', JSON.stringify(meds)); } const sSnap=await getDocs(query(collection(db,'sales'), orderBy('time','desc'), limit(1000))); if(sSnap.size>0){ sales=sSnap.docs.map(d=>d.data()); localStorage.setItem('gp_sales', JSON.stringify(sales)); } const expSnap=await getDocs(query(collection(db,'expenses'), orderBy('time','desc'), limit(200))); if(expSnap.size>0){ expenses=expSnap.docs.map(d=>d.data()); localStorage.setItem('gp_expenses', JSON.stringify(expenses)); } }catch(e){} renderStock(); if(currentUser) searchMeds(''); }
-function searchMeds(term){ term=(term||'').toLowerCase().trim(); const list=document.getElementById('medsList'); if(!list) return; if(meds.length===0){ list.innerHTML='<div class="p-6 text-center text-gray-400 text-[12px]">No medicines found. Import first.</div>'; return; } let filtered=term==='' ? meds.slice(0,20) : meds.filter(m=> (m.name||'').toLowerCase().includes(term)).slice(0,20); if(filtered.length===0){ list.innerHTML=`<div class="p-4 text-center text-gray-400 text-[11px]">No results for "${esc(term)}"</div>`; return; } list.innerHTML=filtered.map(m=>{ const ex=getExpiryStatus(m.expiry); const blocked=ex.days<0; const daysLeft=getStockDaysLeft(m); return `<div class="card p-2.5 border ${ex.row} ${daysLeft<=60||m.qty<=5?'border-orange-200':''}"><div class="flex justify-between items-start"><span class="font-bold text-[12px]">${esc(m.name)}</span><span class="badge ${ex.cls} text-[9px]">${ex.text}</span></div><div class="text-[10px] text-gray-500 mt-1">$${m.salesPrice} • ${m.sell.toLocaleString()} SSP • Qty ${m.qty} • ${daysLeft===9999?'No sales':daysLeft+'d left'} ${m.qty<=5?'• Low Stock':''}</div><button onclick="addToCart('${m.id}')" class="${blocked?'bg-gray-300 text-gray-500':'btn'} w-full mt-1.5 text-[11px] py-1.5 rounded-lg" ${blocked?'disabled':''}>${blocked?'Expired - Blocked':'Add to Cart'}</button></div>`; }).join(''); }
-window.searchMeds=searchMeds;
-window.addToCart=(id)=>{ const med=meds.find(m=>m.id===id); if(!med || med.qty<=0){ showModal('Out of Stock','This item is out of stock'); return; } const ex=getExpiryStatus(med.expiry); if(ex.days<0){ showModal('Expired','This medicine is expired - blocked'); return; } proceedAddToCart(med); };
-function proceedAddToCart(med){ let item=cart.find(c=>c.id===med.id); if(item){ if(item.qty < med.qty) item.qty++; else { showModal('Stock Limit','Only '+med.qty+' available'); return; } } else cart.push({id:med.id, name:med.name, sell:med.sell, buy:med.buy, qty:1, salesPrice:med.salesPrice, cost:med.cost, unit:med.unit}); renderCart(); const searchInput=document.getElementById('searchMed'); if(searchInput){ searchInput.value=''; searchMeds(''); searchInput.focus(); } }
-function renderCart(){ const list=document.getElementById('cartList'); if(!list) return; if(cart.length===0) { list.innerHTML='<div class="p-6 text-center text-gray-400 text-[11px]">Cart is empty<br><span class="text-[10px]">Search and add</span></div>'; } else { list.innerHTML=cart.map(c=>{ const med=meds.find(m=>m.id===c.id); const maxQty=med?med.qty:99; return `<div class="flex items-center justify-between p-2 bg-gray-50 rounded-lg border text-[11px]"><div class="flex-1"><p class="font-bold text-[11px]">${esc(c.name)}</p><p class="text-[10px] text-gray-500">${c.sell.toLocaleString()} SSP</p></div><div class="flex items-center gap-1"><button onclick="updateCartQty('${c.id}', -1)" class="qty-btn">-</button><input type="number" min="1" max="${maxQty}" value="${c.qty}" onchange="setCartQty('${c.id}', this.value)" class="qty-input"><button onclick="updateCartQty('${c.id}', 1)" class="qty-btn">+</button></div><div class="ml-2 text-right"><p class="font-bold text-[10px]">${(c.sell*c.qty).toLocaleString()} SSP</p><button onclick="removeFromCart('${c.id}')" class="text-red-500 text-[10px] mt-0.5">Remove</button></div></div>`; }).join(''); } let t=cart.reduce((s,c)=>s+c.sell*c.qty,0); let p=cart.reduce((s,c)=>s+(c.sell-c.buy)*c.qty,0); document.getElementById('cartTotal').textContent=t.toLocaleString()+' SSP'; document.getElementById('cartTotalUSD').textContent='$'+usd(t); document.getElementById('cartCount').textContent=cart.reduce((s,c)=>s+c.qty,0); document.getElementById('cartProfit').textContent=p.toLocaleString()+' SSP'; }
-window.updateCartQty=(id, delta)=>{ const item=cart.find(c=>c.id===id); if(!item) return; const med=meds.find(m=>m.id===id); const max=med?med.qty:99; let newQty=item.qty+delta; if(newQty<1) newQty=1; if(newQty>max) { showModal('Stock Limit','Only '+max+' available'); newQty=max; } item.qty=newQty; renderCart(); };
-window.setCartQty=(id, val)=>{ const item=cart.find(c=>c.id===id); if(!item) return; const med=meds.find(m=>m.id===id); const max=med?med.qty:99; let newQty=parseInt(val||1); if(isNaN(newQty) || newQty<1) newQty=1; if(newQty>max) newQty=max; item.qty=newQty; renderCart(); };
-window.removeFromCart=(id)=>{ cart=cart.filter(c=>c.id!==id); renderCart(); };
-window.clearCart=()=>{ cart=[]; renderCart(); };
-window.checkout=async()=>{ if(cart.length===0){ showModal('Empty Cart','Cart is empty'); return; } const merged={}; const cleanCart=[]; for(let c of cart){ if(merged[c.id]) merged[c.id].qty+=c.qty; else { merged[c.id]={...c}; cleanCart.push(merged[c.id]); } } cart=cleanCart; let total=cart.reduce((s,c)=>s+c.sell*c.qty,0); let totalBuy=cart.reduce((s,c)=>s+c.buy*c.qty,0); let profit=total-totalBuy; const currentShift=getCurrentShiftByTime(); for(let c of cart){ let m=meds.find(mm=>mm.id===c.id); if(m) m.qty=Math.max(0, m.qty-c.qty); } localStorage.setItem('gp_meds', JSON.stringify(meds)); const saleRecord={id:safeId(), items:cart, total, totalBuy, profit, totalUSD:parseFloat(usd(total)), by:currentUser.username, shift:currentUser.shift, jubaShift:currentShift, time:new Date().toISOString(), date:new Date().toISOString().slice(0,10), rate}; sales.unshift(saleRecord); localStorage.setItem('gp_sales', JSON.stringify(sales.slice(0,1000))); if(firebaseEnabled){ for(let c of cart){ let m=meds.find(mm=>mm.id===c.id); if(m){ try{ await setDoc(doc(db,'meds',m.id), {...m, ts:serverTimestamp()}); }catch(e){} } } try{ await addDoc(collection(db,'sales'), {...saleRecord, ts:serverTimestamp()}); }catch(e){} } await addAudit('SALE', `Sold ${cart.length} items - Total ${total} SSP`, profit); cart=[]; renderCart(); renderStock(); renderReports(); loadShiftReports(); searchMeds(''); showModal('Sale Completed',`Total: ${total.toLocaleString()} SSP ($${usd(total)})<br>Profit: ${profit.toLocaleString()} SSP`); };
-window.addMed=async()=>{ const name=document.getElementById('mName').value.trim(); if(!name){ showModal('Error','Name is required'); return; } const salesPrice=parseFloat(document.getElementById('mSales').value||0); const cost=parseFloat(document.getElementById('mCost').value||0); const qty=parseInt(document.getElementById('mQty').value||0); const forecast=parseInt(document.getElementById('mForecast')?.value||qty); const unit=document.getElementById('mUnit').value||'Units'; const expiry=document.getElementById('mExpiry').value||'2027-12-31'; const internal=document.getElementById('mInternal').value||''; const resp=document.getElementById('mResp')?.value||'Administrator'; const fav=document.getElementById('mFav').value||'Normal'; const buy=Math.round(cost*rate); const sell=Math.round(salesPrice*rate); const med={id:safeId(), name:sanitizeStr(name,100), salesPrice, cost, buy, sell, qty, forecasted:forecast, unit:sanitizeStr(unit,20), expiry, internal:sanitizeStr(internal,50), resp:sanitizeStr(resp,50), fav, date:new Date().toISOString(), rateAtAdd: rate}; if(firebaseEnabled){ try{ await setDoc(doc(db,'meds',med.id), {...med, ts:serverTimestamp()}); }catch(e){} } meds.unshift(med); localStorage.setItem('gp_meds', JSON.stringify(meds)); await addAudit('ADD_SINGLE', `Added ${name}`, sell-buy); renderStock(); searchMeds(''); renderReports(); ['mName','mSales','mCost','mQty','mForecast','mExpiry','mInternal'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); };
-window.importBulk=async()=>{ const file=document.getElementById('bulkFile').files[0]; if(!file){ showModal('Error','Select file first'); return; } try{ const data=await file.arrayBuffer(); const wb=XLSX.read(data,{type:'array'}); const ws=wb.Sheets[wb.SheetNames[0]]; const rows=XLSX.utils.sheet_to_json(ws,{defval:''}); let saved=0; for(let r of rows){ const name=(r.Name||r.name||'').toString().trim(); if(!name) continue; let salesPrice=parseFloat(r['Sales Price']||0)||0; let cost=parseFloat(r.Cost||0)||0; let qty=parseInt(r['Quantity On Hand']||0)||0; const buy=Math.round(cost*rate); const sell=Math.round(salesPrice*rate); const med={id:safeId(), name:sanitizeStr(name,100), salesPrice, cost, buy, sell, qty, forecasted:qty, unit:'Units', expiry:'2027-12-31', internal:'', resp:'Administrator', fav:'Normal', date:new Date().toISOString(), rateAtAdd: rate}; if(firebaseEnabled){ try{ await setDoc(doc(db,'meds',med.id), {...med, ts:serverTimestamp()}); }catch(e){} } meds.unshift(med); saved++; } localStorage.setItem('gp_meds',JSON.stringify(meds)); document.getElementById('importMsg').textContent=`Successfully imported ${saved} medicines`; document.getElementById('importMsg').classList.remove('hidden'); renderStock(); searchMeds(''); renderReports(); }catch(e){ showModal('Import Error',e.message); } };
-window.downloadTemplate=()=>{ const ws=XLSX.utils.json_to_sheet([{Name:'AMOXICILLIN 500MG', 'Sales Price':5, Cost:3, 'Quantity On Hand':100}]); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Template'); XLSX.writeFile(wb, 'Grace_Pharmacy_Template.xlsx'); };
-window.deleteMed=async(id)=>{ if(currentUser.shift!=='Admin'){ showModal('Access Denied','Only Admin can delete'); return; } if(!confirm('Delete this medicine?')) return; meds=meds.filter(m=>m.id!==id); localStorage.setItem('gp_meds', JSON.stringify(meds)); if(firebaseEnabled){ try{ await deleteDoc(doc(db,'meds',id)); }catch(e){} } renderStock(); renderReports(); };
-window.editMed=(id)=>{ const med=meds.find(m=>m.id===id); if(!med) return; editingMedId=id; document.getElementById('editMedName').textContent=med.name; document.getElementById('editSales').value=med.salesPrice; document.getElementById('editCost').value=med.cost; document.getElementById('editQty').value=med.qty; document.getElementById('editExpiry').value=med.expiry||''; document.getElementById('editMedModal').classList.remove('hidden'); };
-window.closeEditMed=()=>{ document.getElementById('editMedModal').classList.add('hidden'); editingMedId=null; };
-window.saveEditMed=async()=>{ if(!editingMedId) return; const med=meds.find(m=>m.id===editingMedId); if(!med) return; med.salesPrice=parseFloat(document.getElementById('editSales').value||0); med.cost=parseFloat(document.getElementById('editCost').value||0); med.qty=parseInt(document.getElementById('editQty').value||0); med.expiry=document.getElementById('editExpiry').value||med.expiry; med.buy=Math.round(med.cost*rate); med.sell=Math.round(med.salesPrice*rate); localStorage.setItem('gp_meds', JSON.stringify(meds)); if(firebaseEnabled){ try{ await setDoc(doc(db,'meds',med.id), {...med, ts:serverTimestamp()}); }catch(e){} } closeEditMed(); renderStock(); renderReports(); showModal('Updated','Medicine updated successfully'); };
-window.renderStock=(filter='')=>{ const tbody=document.getElementById('stockTable'); if(!tbody) return; let list=[...meds]; const filterType=document.getElementById('expiryFilter').value; if(filterType==='Expired') list=list.filter(m=>getExpiryStatus(m.expiry).days<0); else if(filterType==='Expiring60') list=list.filter(m=>{ const d=getExpiryStatus(m.expiry).days; return d>=0 && d<=60; }); else if(filterType==='LowStock') list=list.filter(m=> m.qty<=5 || getStockDaysLeft(m)<=60); if(filter){ const f=filter.toLowerCase(); list=list.filter(m=>(m.name||'').toLowerCase().includes(f)); } tbody.innerHTML=list.slice(0,300).map(m=>{ const ex=getExpiryStatus(m.expiry); const daysLeft=getStockDaysLeft(m); const stockWarn=daysLeft<=60 || m.qty<=5; return `<tr class="border-b hover:bg-gray-50 ${ex.row} ${stockWarn?'bg-orange-50':''}"><td class="p-2.5 font-bold text-[11px] clickable" onclick="editMed('${m.id}')">${esc(m.name)}<br><span class="text-[9px] text-gray-400">${esc(m.internal||'')} - Click to edit →</span></td><td class="p-2.5 text-[11px]">$${m.salesPrice}<br><span class="text-[9px]">${m.sell.toLocaleString()} SSP</span></td><td class="p-2.5 text-[11px]">$${m.cost}<br><span class="text-green-600 font-bold text-[10px]">${(m.sell-m.buy).toLocaleString()} SSP</span></td><td class="p-2.5 font-bold ${m.qty<=5?'text-red-600':''} text-[11px]">${m.qty}</td><td class="p-2.5"><span class="badge ${ex.cls} text-[9px]">${ex.text}</span></td><td class="p-2.5 text-[11px] ${daysLeft<=60?'text-red-600 font-bold':''}">${daysLeft===9999?'No sales data':daysLeft+' days'}<br><span class="text-[9px] text-gray-500">${m.qty<=5?'Low Qty':daysLeft<=60?'Finish ≤60d':''}</span></td><td class="p-2.5"><div class="flex gap-1"><button onclick="editMed('${m.id}')" class="bg-[#0A5C36] text-white px-2 py-1 rounded-full text-[10px]">Edit</button><button onclick="deleteMed('${m.id}')" class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-[10px]">Delete</button></div></td></tr>`; }).join(''); };
+<footer class="bg-[#0A5C36] text-white mt-6"><div class="max-w-[1420px] mx-auto px-3 py-2 flex justify-between text-[10px]"><span>© 2026 The Grace Pharmacy - Professional</span><span>Online + Offline Sync</span></div></footer>
+</div>
 
-function renderReports(){ 
-  const today=new Date().toISOString().slice(0,10); 
-  const now=new Date(); 
-  const weekAgo=new Date(now); weekAgo.setDate(now.getDate()-7); 
-  let filteredSales=sales; 
-  let filteredExpenses=expenses;
-  if(currentUser.shift!=='Admin'){ 
-    filteredSales=sales.filter(s=>s.jubaShift===currentUser.shift); 
-    filteredExpenses=expenses.filter(e=>e.shift===currentUser.shift); 
-  }
-  const todaySales=filteredSales.filter(s=>s.date===today); 
-  const todayExpenses=filteredExpenses.filter(e=>e.date===today);
-  const weekSales=filteredSales.filter(s=>new Date(s.date)>=weekAgo); 
-  const weekExpenses=filteredExpenses.filter(e=>new Date(e.date)>=weekAgo);
-  const monthSales=filteredSales.filter(s=>s.date.slice(0,7)===today.slice(0,7));
-  const monthExpenses=filteredExpenses.filter(e=>e.date.slice(0,7)===today.slice(0,7));
-  const todayGross=todaySales.reduce((s,x)=>s+(x.profit||0),0);
-  const todayExpTotal=todayExpenses.reduce((s,x)=>s+x.amount,0);
-  const todayNet=todayGross-todayExpTotal;
-  const weekGross=weekSales.reduce((s,x)=>s+(x.profit||0),0);
-  const weekExpTotal=weekExpenses.reduce((s,x)=>s+x.amount,0);
-  const weekNet=weekGross-weekExpTotal;
-  const monthGross=monthSales.reduce((s,x)=>s+(x.profit||0),0);
-  const monthExpTotal=monthExpenses.reduce((s,x)=>s+x.amount,0);
-  const monthNet=monthGross-monthExpTotal;
-  const setText=(id,txt)=>{ const el=document.getElementById(id); if(el) el.textContent=txt; }; 
-  setText('repTodaySSP', todaySales.reduce((s,x)=>s+x.total,0).toLocaleString()+' SSP'); 
-  setText('repTodayProfit', todayGross.toLocaleString()+' Gross • '+todayNet.toLocaleString()+' Net');
-  setText('repTodayCount', todaySales.length+' sales • '+todayExpTotal.toLocaleString()+' Exp'); 
-  setText('repWeekSSP', weekSales.reduce((s,x)=>s+x.total,0).toLocaleString()+' SSP'); 
-  setText('repWeekProfit', weekGross.toLocaleString()+' Gross • '+weekNet.toLocaleString()+' Net');
-  setText('repWeekCount', weekSales.length+' sales');
-  setText('repMonthSSP', monthSales.reduce((s,x)=>s+x.total,0).toLocaleString()+' SSP'); 
-  setText('repMonthProfit', monthGross.toLocaleString()+' Gross • '+monthNet.toLocaleString()+' Net');
-  setText('repMonthCount', monthSales.length+' sales');
-  setText('repTotalMeds', meds.length); 
-  setText('repStockBuy', meds.reduce((a,b)=>a+b.buy*b.qty,0).toLocaleString()+' SSP'); 
-  setText('repStockSell', meds.reduce((a,b)=>a+b.sell*b.qty,0).toLocaleString()+' SSP'); 
-  setText('repStockProfit', meds.reduce((a,b)=>a+(b.sell-b.buy)*b.qty,0).toLocaleString()+' SSP');
-  const fullProfitEl=document.getElementById('repStockProfitFull'); if(fullProfitEl) fullProfitEl.textContent=meds.reduce((a,b)=>a+(b.sell-b.buy)*b.qty,0).toLocaleString()+' SSP Expected Profit';
-  const expiring60=meds.filter(m=>{ const d=getExpiryStatus(m.expiry).days; return d>=0 && d<=60; }).length;
-  const expired=meds.filter(m=>getExpiryStatus(m.expiry).days<0).length;
-  const lowStock=meds.filter(m=> m.qty<=5 || getStockDaysLeft(m)<=60).length;
-  setText('alertExpiring', expiring60);
-  setText('alertExpired', expired);
-  setText('alertLowStock', lowStock);
-  setText('alertTotalStock', meds.length);
-  renderDailyReportSameShape(new Date().toISOString().slice(0,10)); 
-  renderMonthlyCalendar(); 
-}
-window.renderReports=renderReports;
-function renderMonthlyCalendar(){ const tbody=document.getElementById('monthlyTable'); if(!tbody) return; const today=new Date(); const year=today.getFullYear(); const month=today.getMonth(); const daysInMonth=new Date(year, month+1, 0).getDate(); let rows=''; let chartLabels=[]; let chartData=[]; let chartNet=[]; for(let d=1; d<=daysInMonth; d++){ const dateStr=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; let daySales=sales.filter(s=>s.date===dateStr); let dayExps=expenses.filter(e=>e.date===dateStr); if(currentUser.shift!=='Admin'){ daySales=daySales.filter(s=>s.jubaShift===currentUser.shift); dayExps=dayExps.filter(e=>e.shift===currentUser.shift); } const total=daySales.reduce((a,b)=>a+b.total,0); const profit=daySales.reduce((a,b)=>a+(b.profit||0),0); const expTotal=dayExps.reduce((a,b)=>a+b.amount,0); const net=profit-expTotal; const morning=daySales.filter(s=>s.jubaShift==='Morning').reduce((a,b)=>a+b.total,0); const evening=daySales.filter(s=>s.jubaShift==='Evening').reduce((a,b)=>a+b.total,0); if(total>0 || expTotal>0){ rows+=`<tr class="border-b hover:bg-gray-50 clickable" onclick="renderDailyDetail('${dateStr}')"><td class="p-1.5 font-bold">${dateStr}</td><td class="p-1.5">${morning.toLocaleString()}</td><td class="p-1.5">${evening.toLocaleString()}</td><td class="p-1.5 font-bold">${total.toLocaleString()}</td><td class="p-1.5 ${net>=0?'text-green-600':'text-red-600'} font-bold">${net.toLocaleString()}<br><span class="text-[9px] text-gray-400">Exp ${expTotal.toLocaleString()}</span></td></tr>`; chartLabels.push(String(d)); chartData.push(total); chartNet.push(net); } } if(rows==='') tbody.innerHTML='<tr><td colspan="5" class="p-4 text-center text-gray-400 text-[11px]">No sales this month</td></tr>'; else tbody.innerHTML=rows; const ctx=document.getElementById('monthlyChart'); if(ctx){ if(monthlyChartInstance) monthlyChartInstance.destroy(); monthlyChartInstance=new Chart(ctx, {type:'bar', data:{labels:chartLabels, datasets:[{label:'Sales SSP', data:chartData, backgroundColor:'#0A5C36'}, {label:'Net Profit SSP (after Expenses)', data:chartNet, backgroundColor:'#C8A951'}]}, options:{responsive:true, plugins:{legend:{display:true, position:'bottom', labels:{font:{size:10}}}}}}); } }
-window.renderDailyReportSameShape=(dateStr)=>{ if(!dateStr) dateStr=new Date().toISOString().slice(0,10); const dateInput=document.getElementById('dailyReportDate'); if(dateInput) dateInput.value=dateStr; let filtered=sales.filter(s=>s.date===dateStr); if(currentUser.shift!=='Admin') filtered=filtered.filter(s=>s.jubaShift===currentUser.shift); const map={}; for(let sale of filtered){ for(let item of (sale.items||[])){ if(!map[item.id]) map[item.id]={name:item.name, qty:0, sales:0, profit:0, id:item.id}; map[item.id].qty+=item.qty||0; map[item.id].sales+=(item.sell*item.qty)||0; map[item.id].profit+=((item.sell-item.buy)*item.qty)||0; } } const sorted=Object.values(map).sort((a,b)=>b.qty-a.qty); const tbody=document.getElementById('dailyReportTableSameShape'); if(!tbody) return; if(sorted.length===0) tbody.innerHTML='<tr><td colspan="6" class="p-4 text-center text-gray-400 text-[11px]">No sales on this date</td></tr>'; else tbody.innerHTML=sorted.map((item,idx)=>{ const med=meds.find(m=>m.id===item.id); const stockLeft=med?med.qty:0; return `<tr class="border-b hover:bg-gray-50 clickable" onclick="goToStockFilter('All')"><td class="p-1.5">${idx+1}</td><td class="p-1.5 font-bold">${esc(item.name)}</td><td class="p-1.5 text-center font-bold">${item.qty}</td><td class="p-1.5 text-center">${item.sales.toLocaleString()}</td><td class="p-1.5 text-center text-green-600 font-bold">${item.profit.toLocaleString()}</td><td class="p-1.5 text-center ${stockLeft<=5?'text-red-600':''}">${stockLeft}</td></tr>`; }).join(''); };
-window.renderDailyDetail=(dateStr)=>{ if(!dateStr) return; const box=document.getElementById('dailyDetailBox'); if(!box) return; box.classList.remove('hidden'); const dayExps=expenses.filter(e=>e.date===dateStr); const daySales=sales.filter(s=>s.date===dateStr); const expTotal=dayExps.reduce((a,b)=>a+b.amount,0); const salesTotal=daySales.reduce((a,b)=>a+b.total,0); const gross=daySales.reduce((a,b)=>a+(b.profit||0),0); const net=gross-expTotal; box.innerHTML=`<div class="flex justify-between items-center mb-2"><h4 class="font-bold text-[12px]">${dateStr} - Net ${net.toLocaleString()} SSP - Click buttons to view lists</h4><button onclick="document.getElementById('dailyDetailBox').classList.add('hidden')" class="border px-2 py-1 rounded-full text-[10px]">Close</button></div><div class="grid grid-cols-4 gap-2 text-[11px]"><div class="bg-white p-2 rounded border text-center"><p>Sales</p><p class="font-bold">${salesTotal.toLocaleString()}</p></div><div class="bg-white p-2 rounded border text-center"><p>Gross</p><p class="font-bold">${gross.toLocaleString()}</p></div><div class="bg-white p-2 rounded border text-center"><p>Expenses</p><p class="font-bold text-red-600">${expTotal.toLocaleString()}</p></div><div class="bg-[#0A5C36] p-2 rounded text-white text-center"><p>Net</p><p class="font-bold text-[#C8A951]">${net.toLocaleString()}</p></div></div><div class="flex gap-1 mt-2"><button onclick="renderDailyReportSameShape('${dateStr}')" class="btn text-[10px]">View Sales List →</button><button onclick="showTab('expenses'); renderExpensesDetail('${dateStr}')" class="border px-2 py-1 rounded-full text-[10px]">View Expenses →</button></div>`; box.scrollIntoView({behavior:'smooth'}); };
-function loadShiftReports(){ const today=new Date().toISOString().slice(0,10); const morningSales=sales.filter(s=>s.jubaShift==='Morning' && s.date===today); const eveningSales=sales.filter(s=>s.jubaShift==='Evening' && s.date===today); const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; }; set('morningSales', morningSales.reduce((s,x)=>s+x.total,0).toLocaleString()+' SSP'); set('morningTrans', morningSales.length.toString()); set('morningProfit', (morningSales.reduce((s,x)=>s+(x.profit||0),0) - expenses.filter(e=>e.date===today && e.shift==='Morning').reduce((a,b)=>a+b.amount,0)).toLocaleString()+' SSP Net'); set('eveningSales', eveningSales.reduce((s,x)=>s+x.total,0).toLocaleString()+' SSP'); set('eveningTrans', eveningSales.length.toString()); set('eveningProfit', (eveningSales.reduce((s,x)=>s+(x.profit||0),0) - expenses.filter(e=>e.date===today && e.shift==='Evening').reduce((a,b)=>a+b.amount,0)).toLocaleString()+' SSP Net'); const mCard=document.getElementById('morningShiftCard'); const eCard=document.getElementById('eveningShiftCard'); if(mCard && !document.getElementById('btnCloseMorning')){ const btn=document.createElement('button'); btn.id='btnCloseMorning'; btn.textContent='Close Morning Shift'; btn.className='btn w-full mt-3 py-2.5 text-[11px]'; btn.onclick=()=>closeCurrentShiftWithReport('Morning'); mCard.appendChild(btn); } if(eCard && !document.getElementById('btnCloseEvening')){ const btn=document.createElement('button'); btn.id='btnCloseEvening'; btn.textContent='Close Evening Shift'; btn.className='btn w-full mt-3 py-2.5 text-[11px] bg-[#5B21B6]'; btn.onclick=()=>closeCurrentShiftWithReport('Evening'); eCard.appendChild(btn); } const tbody=document.getElementById('shiftReportsTable'); if(!tbody) return; let filteredReports=shiftReports; if(currentUser.shift!=='Admin') filteredReports=shiftReports.filter(r=>r.shift===currentUser.shift); if(filteredReports.length===0) tbody.innerHTML=`<tr><td colspan="8" class="p-4 text-center text-gray-400 text-[11px]">No closed reports yet</td></tr>`; else tbody.innerHTML=filteredReports.slice(0,50).map(r=>`<tr class="border-b hover:bg-gray-50 clickable" onclick="renderDailyReportSameShape('${r.date}')"><td class="p-1.5">${new Date(r.closedAt).toLocaleDateString()}</td><td class="p-1.5"><span class="badge ${r.shift==='Morning'?'badge-morning':'badge-evening'} text-[10px]">${r.shift}</span></td><td class="p-1.5 text-[11px]">${esc(r.closedBy)}</td><td class="p-1.5 font-bold">${r.totalSales.toLocaleString()} SSP</td><td class="p-1.5 text-green-600 font-bold">${r.totalProfit.toLocaleString()}</td><td class="p-1.5">${r.transactions}</td><td class="p-1.5 text-red-600">${(r.totalExpenses||0).toLocaleString()}</td><td class="p-1.5 font-bold bg-gray-50">${(r.netCash||0).toLocaleString()} SSP</td></tr>`).join(''); }
-window.loadShiftReports=loadShiftReports;
-window.closeShift=async(shift)=>{ const today=new Date().toISOString().slice(0,10); const shiftSales=sales.filter(s=>s.jubaShift===shift && s.date===today); const totalSales=shiftSales.reduce((s,x)=>s+x.total,0); const totalProfit=shiftSales.reduce((s,x)=>s+(x.profit||0),0); const transactions=shiftSales.length; const totalExpenses=expenses.filter(e=>e.date===today && e.shift===shift).reduce((a,b)=>a+b.amount,0); const recCollected=debtPayments.filter(p=>p.date===today && p.type==='receivable').reduce((a,b)=>a+b.paidAmount,0); const payPaid=debtPayments.filter(p=>p.date===today && p.type==='payable').reduce((a,b)=>a+b.paidAmount,0); const netCash=totalSales - totalExpenses + recCollected - payPaid; const report={id:safeId(), date:today, shift, totalSales, totalProfit, totalExpenses, transactions, recCollected, payPaid, netCash, closedBy:currentUser.username, closedAt:new Date().toISOString(), rate, status:'Closed'}; shiftReports.unshift(report); localStorage.setItem('gp_shift_reports', JSON.stringify(shiftReports.slice(0,200))); if(firebaseEnabled){ try{ await addDoc(collection(db,'shiftReports'), {...report, ts:serverTimestamp()}); }catch(e){} } await addAudit('CLOSE_SHIFT', `${shift} closed - Sales ${totalSales} - Net Cash ${netCash}`, totalProfit); loadShiftReports(); renderReports(); };
-window.closeCurrentShiftWithReport=async(requestedShift=null)=>{ const currShift=requestedShift || getCurrentShiftByTime(); const today=new Date().toISOString().slice(0,10); const shiftSales=sales.filter(s=>s.jubaShift===currShift && s.date===today); const totalSales=shiftSales.reduce((a,b)=>a+b.total,0); const totalExpenses=expenses.filter(e=>e.date===today && e.shift===currShift).reduce((a,b)=>a+b.amount,0); const totalProfit=shiftSales.reduce((a,b)=>a+(b.profit||0),0); const recCollected=debtPayments.filter(p=>p.date===today && p.type==='receivable').reduce((a,b)=>a+b.paidAmount,0); const payPaid=debtPayments.filter(p=>p.date===today && p.type==='payable').reduce((a,b)=>a+b.paidAmount,0); const netCash=totalSales-totalExpenses+recCollected-payPaid; const netProfit=totalProfit-totalExpenses; const html=`<div class="space-y-3"><div class="p-3 bg-gray-50 border rounded-xl text-center"><p class="font-bold text-[13px]">${currShift} Shift - ${today}</p><p class="text-[11px]">Cashier: ${currentUser.username} | Rate: ${rate.toLocaleString()} SSP</p></div><div class="grid grid-cols-2 gap-2 text-[11px]"><div class="bg-white p-2.5 rounded-xl border text-center"><p>Total Sales</p><p class="font-bold text-[14px]">${totalSales.toLocaleString()} SSP</p></div><div class="bg-white p-2.5 rounded-xl border text-center"><p>Expenses</p><p class="font-bold text-[14px] text-red-600">${totalExpenses.toLocaleString()} SSP</p></div><div class="bg-white p-2.5 rounded-xl border text-center"><p>Gross Profit</p><p class="font-bold">${totalProfit.toLocaleString()} SSP</p></div><div class="bg-[#0A5C36] p-2.5 rounded-xl text-white text-center"><p>Net Cash Handover</p><p class="font-bold text-[16px] text-[#C8A951]">${netCash.toLocaleString()} SSP</p><p class="text-[9px]">Net Profit ${netProfit.toLocaleString()}</p></div></div><div class="text-[10px] text-gray-500">Collected Receivable: ${recCollected.toLocaleString()} • Paid Payable: ${payPaid.toLocaleString()} • Click confirm to close and view reports</div></div>`; showModal(`Close ${currShift} Shift - ${today}`, html, true, async()=>{ await closeShift(currShift); showModal('Shift Closed', `${currShift} Shift Closed Successfully<br>Cash Handover: ${netCash.toLocaleString()} SSP<br>Net Profit: ${netProfit.toLocaleString()} SSP`); }); };
-function renderExpenses(){ const tbody=document.getElementById('expTable'); const badge=document.getElementById('expTotalBadge'); if(!tbody) return; let sorted=[...expenses].sort((a,b)=> new Date(b.date) - new Date(a.date) || new Date(b.time) - new Date(a.time)); if(currentUser.shift!=='Admin') sorted=sorted.filter(e=>e.shift===currentUser.shift); if(badge) badge.textContent=`${sorted.length} Expenses - Total ${sorted.reduce((a,b)=>a+b.amount,0).toLocaleString()} SSP (Deducted) - Click date → Reports`; if(sorted.length===0){ tbody.innerHTML=`<tr><td colspan="6" class="p-6 text-center text-gray-400 text-[11px]">No expenses found - Will be deducted from profit when added</td></tr>`; return; } const grouped={}; sorted.forEach(e=>{ if(!grouped[e.date]) grouped[e.date]=[]; grouped[e.date].push(e); }); let html=''; Object.keys(grouped).sort().reverse().forEach(date=>{ const dayExps=grouped[date]; const total=dayExps.reduce((a,b)=>a+b.amount,0); html+=`<tr class="bg-[#0A5C36]/5 border-b-2 border-[#0A5C36]/20 cursor-pointer hover:bg-[#0A5C36]/10 clickable" onclick="renderExpensesDetail('${date}')"><td class="p-2.5 font-bold text-[#0A5C36] text-[11px]">📅 ${date} - Click for detail → Reports</td><td class="p-2.5 font-bold text-[11px]">${dayExps.length} expenses</td><td class="p-2.5 font-bold text-red-600 text-[11px]">${total.toLocaleString()} SSP</td><td colspan="3" class="p-2.5 text-[10px] text-gray-500">Click → Daily detail</td></tr>`; dayExps.forEach(e=>{ html+=`<tr class="hover:bg-gray-50 text-[11px]"><td class="p-2 text-gray-400 text-[10px]">${new Date(e.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</td><td class="p-2"><span class="font-bold">${esc(e.title)}</span><br><span class="text-[9px] bg-gray-100 px-1.5 py-0.5 rounded-full">${esc(e.cat||'General')}</span></td><td class="p-2 font-bold text-red-600">${e.amount.toLocaleString()} SSP</td><td class="p-2"><span class="badge ${e.shift==='Morning'?'badge-morning':'badge-evening'} text-[9px]">${esc(e.shift||'-')}</span></td><td class="p-2 text-[10px]">${esc(e.by||'-')}</td><td class="p-2"><button onclick="delExp('${e.id}')" class="text-red-500 hover:bg-red-50 px-1.5 py-0.5 rounded-full text-[10px]">Delete</button></td></tr>`; }); }); tbody.innerHTML=html; }
-window.renderExpenses=renderExpenses;
-window.renderExpensesDetail=(dateStr)=>{ const box=document.getElementById('expDailyDetail'); if(!box) return; box.classList.remove('hidden'); let filtered=expenses.filter(e=>e.date===dateStr); if(currentUser.shift!=='Admin') filtered=filtered.filter(e=>e.shift===currentUser.shift); const total=filtered.reduce((a,b)=>a+b.amount,0); const salesDay=sales.filter(s=>s.date===dateStr).reduce((a,b)=>a+(b.profit||0),0); const net=salesDay-total; box.innerHTML=`<div class="flex justify-between items-center mb-2"><h4 class="font-bold text-[#0A5C36] text-[11px]">Expenses ${dateStr} • ${total.toLocaleString()} SSP • Net ${net.toLocaleString()} SSP - Click row → Reports</h4><button onclick="this.closest('#expDailyDetail').classList.add('hidden')" class="border bg-white px-3 py-1 rounded-full text-[10px] font-bold">Close</button></div><div class="bg-white border rounded-lg overflow-hidden"><table class="w-full text-[11px]"><thead class="bg-gray-50 text-gray-600 text-[9px] uppercase"><tr><th class="p-2 text-left">Time</th><th class="p-2 text-left">Title</th><th class="p-2">Amount</th><th class="p-2">By</th></tr></thead><tbody class="divide-y">${filtered.sort((a,b)=>new Date(b.time)-new Date(a.time)).map(e=>`<tr class="clickable hover:bg-gray-50" onclick="renderDailyReportSameShape('${e.date}')"><td class="p-2 text-[10px]">${new Date(e.time).toLocaleTimeString()}<br><span class="text-gray-400">${esc(e.date)}</span></td><td class="p-2"><b>${esc(e.title)}</b><br><span class="text-[9px] bg-gray-100 px-1 py-0.5 rounded-full">${esc(e.cat||'')}</span></td><td class="p-2 font-bold text-red-600">${e.amount.toLocaleString()} SSP</td><td class="p-2">${esc(e.by||'-')}<br><span class="text-[9px]">${esc(e.shift||'-')}</span></td></tr>`).join('')}</tbody></table></div>`; box.scrollIntoView({behavior:'smooth'}); };
-window.addExpense=async()=>{ const title=document.getElementById('expTitle').value.trim(); const amount=parseInt(document.getElementById('expAmount').value||0); const date=document.getElementById('expDate').value||new Date().toISOString().slice(0,10); const cat=document.getElementById('expCat')?.value||'General'; if(!title||!amount){ showModal('Error','Title and Amount are required'); return; } const exp={id:safeId(), title:sanitizeStr(title,100), amount, date, cat, shift:getCurrentShiftByTime(), by:currentUser.username, time:new Date().toISOString(), rate}; expenses.unshift(exp); expenses.sort((a,b)=> new Date(b.date) - new Date(a.date) || new Date(b.time) - new Date(a.time)); localStorage.setItem('gp_expenses', JSON.stringify(expenses.slice(0,500))); if(firebaseEnabled){ try{ await setDoc(doc(db,'expenses',exp.id), {...exp, ts:serverTimestamp()}); }catch(e){} } await addAudit('EXPENSE', `${title} ${amount} SSP - ${cat}`,0); renderExpenses(); renderReports(); ['expTitle','expAmount'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; }); document.getElementById('expTitle').focus(); setTimeout(()=>{ renderExpensesDetail(date); },200); };
-window.delExp=async(id)=>{ if(!confirm('Delete this expense?')) return; expenses=expenses.filter(e=>e.id!==id); localStorage.setItem('gp_expenses', JSON.stringify(expenses)); if(firebaseEnabled){ try{ await deleteDoc(doc(db,'expenses',id)); }catch(e){} } renderExpenses(); renderReports(); };
-
-function renderDebts(){
-  const recTable=document.getElementById('debtReceivableTable');
-  const payTable=document.getElementById('debtPayableTable');
-  const payHistTable=document.getElementById('debtPaymentsTable');
-  if(!recTable || !payTable) return;
-  let sorted=[...debts].sort((a,b)=> new Date(b.date) - new Date(a.date));
-  if(currentUser.shift!=='Admin') sorted=sorted.filter(d=>d.by===currentUser.username);
-  const receivable=sorted.filter(d=>d.type==='receivable');
-  const payable=sorted.filter(d=>d.type==='payable');
-  const recTotal=receivable.reduce((s,d)=>s+(d.balance||0),0);
-  const payTotal=payable.reduce((s,d)=>s+(d.balance||0),0);
-  const net=recTotal-payTotal;
-  const set=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; };
-  set('receivableTotal', recTotal.toLocaleString()+' SSP');
-  set('payableTotal', payTotal.toLocaleString()+' SSP');
-  set('debtReceivableBadge', 'Receivable: '+recTotal.toLocaleString()+' SSP - Cash In');
-  set('debtPayableBadge', 'Payable: '+payTotal.toLocaleString()+' SSP - Cash Out + Expense');
-  set('debtBalanceBadge', 'Net: '+net.toLocaleString()+' SSP');
-  if(receivable.length===0) recTable.innerHTML='<tr><td colspan="5" class="p-4 text-center text-gray-400 text-[11px]">No receivables</td></tr>';
-  else recTable.innerHTML=receivable.map(d=>`<tr class="border-b hover:bg-blue-50 clickable ${d.balance<=0?'bg-green-50':''}" onclick="openPayDebt('${d.id}')"><td class="p-2"><span class="font-bold text-[11px]">${esc(d.party)}</span><br><span class="text-[9px] text-gray-500">${esc(d.date)} • ${esc(d.note||'')} - Click to pay →</span></td><td class="p-2 font-bold text-[11px]">${d.amount.toLocaleString()}</td><td class="p-2 text-green-600 font-bold text-[11px]">${(d.paid||0).toLocaleString()}</td><td class="p-2 font-bold ${d.balance>0?'text-red-600':'text-green-600'} text-[11px]">${(d.balance||0).toLocaleString()} SSP</td><td class="p-2"><button onclick="event.stopPropagation(); openPayDebt('${d.id}')" class="bg-blue-600 text-white px-2 py-1 rounded-full text-[10px]">Receive</button></td></tr>`).join('');
-  if(payable.length===0) payTable.innerHTML='<tr><td colspan="5" class="p-4 text-center text-gray-400 text-[11px]">No payables</td></tr>';
-  else payTable.innerHTML=payable.map(d=>`<tr class="border-b hover:bg-red-50 clickable ${d.balance<=0?'bg-green-50':''}" onclick="openPayDebt('${d.id}')"><td class="p-2"><span class="font-bold text-[11px]">${esc(d.party)}</span><br><span class="text-[9px] text-gray-500">${esc(d.date)} • ${esc(d.note||'')} - Click to pay →</span></td><td class="p-2 font-bold text-[11px]">${d.amount.toLocaleString()}</td><td class="p-2 text-green-600 font-bold text-[11px]">${(d.paid||0).toLocaleString()}</td><td class="p-2 font-bold ${d.balance>0?'text-red-600':'text-green-600'} text-[11px]">${(d.balance||0).toLocaleString()} SSP</td><td class="p-2"><button onclick="event.stopPropagation(); openPayDebt('${d.id}')" class="bg-red-600 text-white px-2 py-1 rounded-full text-[10px]">Pay</button></td></tr>`).join('');
-  if(payHistTable){
-    if(debtPayments.length===0) payHistTable.innerHTML='<tr><td colspan="6" class="p-4 text-center text-gray-400 text-[11px]">No payments yet</td></tr>';
-    else payHistTable.innerHTML=debtPayments.slice(0,100).map(p=>`<tr class="border-b hover:bg-gray-50 clickable" onclick="renderDailyReportSameShape('${p.date}')"><td class="p-1.5 text-[10px]">${esc(p.date)} - Click →</td><td class="p-1.5 font-bold text-[11px]">${esc(p.party)}</td><td class="p-1.5"><span class="badge ${p.type==='receivable'?'bg-blue-100 text-blue-700':'bg-red-100 text-red-700'} text-[9px]">${p.type==='receivable'?'Cash In':'Cash Out + Expense'}</span></td><td class="p-1.5 font-bold text-green-600 text-[11px]">${p.paidAmount.toLocaleString()} SSP</td><td class="p-1.5 text-[11px]">${p.remaining.toLocaleString()} SSP</td><td class="p-1.5 text-[10px]">${esc(p.by)}</td></tr>`).join('');
-  }
-}
-window.renderDebts=renderDebts;
-window.addDebt=async()=>{
-  const type=document.getElementById('debtType').value;
-  const party=document.getElementById('debtParty').value.trim();
-  const amount=parseInt(document.getElementById('debtAmount').value||0);
-  const paid=parseInt(document.getElementById('debtPaid').value||0);
-  const date=document.getElementById('debtDate').value||new Date().toISOString().slice(0,10);
-  const phone=document.getElementById('debtPhone').value.trim();
-  const note=document.getElementById('debtNote').value.trim();
-  if(!party||!amount){ showModal('Error','Party name and Amount are required'); return; }
-  if(paid>amount){ showModal('Error','Paid cannot be more than Total Amount'); return; }
-  const debt={id:safeId(), type, party:sanitizeStr(party,100), amount, paid, balance:amount-paid, date, phone:sanitizeStr(phone,30), note:sanitizeStr(note,200), by:currentUser.username, shift:getCurrentShiftByTime(), time:new Date().toISOString(), rate};
-  debts.unshift(debt);
-  localStorage.setItem('gp_debts', JSON.stringify(debts.slice(0,500)));
-  if(paid>0){
-    const payment={id:safeId(), debtId:debt.id, party:debt.party, type:debt.type, paidAmount:paid, remaining:debt.balance, date, note:'Initial payment', by:currentUser.username, time:new Date().toISOString()};
-    debtPayments.unshift(payment);
-    localStorage.setItem('gp_debt_payments', JSON.stringify(debtPayments.slice(0,500)));
-  }
-  if(firebaseEnabled){ try{ await setDoc(doc(db,'debts',debt.id), {...debt, ts:serverTimestamp()}); }catch(e){} }
-  await addAudit('DEBT_ADD', `${type} - ${party} - ${amount} SSP`,0);
-  renderDebts();
-  ['debtParty','debtAmount','debtPaid','debtPhone','debtNote'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=id==='debtPaid'?'0':''; });
-  document.getElementById('debtDate').value=new Date().toISOString().slice(0,10);
-};
-window.openPayDebt=(id)=>{
-  const debt=debts.find(d=>d.id===id);
-  if(!debt) return;
-  payingDebtId=id;
-  document.getElementById('payDebtName').textContent=debt.party+' - '+(debt.type==='receivable'?'Receivable - Cash In':'Payable - Cash Out + Expense');
-  document.getElementById('payDebtBalance').textContent=debt.balance.toLocaleString()+' SSP Remaining';
-  document.getElementById('payDebtAmount').value='';
-  document.getElementById('payDebtPayDate').value=new Date().toISOString().slice(0,10);
-  document.getElementById('payDebtNote').value='';
-  document.getElementById('payDebtModal').classList.remove('hidden');
-};
-window.closePayDebt=()=>{ document.getElementById('payDebtModal').classList.add('hidden'); payingDebtId=null; };
-window.savePayDebt=async()=>{
-  if(!payingDebtId) return;
-  const debt=debts.find(d=>d.id===payingDebtId);
-  if(!debt) return;
-  const payAmount=parseInt(document.getElementById('payDebtAmount').value||0);
-  const payDate=document.getElementById('payDebtPayDate').value||new Date().toISOString().slice(0,10);
-  const note=document.getElementById('payDebtNote').value.trim();
-  if(!payAmount || payAmount<=0){ showModal('Error','Enter valid payment amount'); return; }
-  if(payAmount>debt.balance){ showModal('Error','Payment cannot exceed remaining balance: '+debt.balance.toLocaleString()+' SSP'); return; }
-  debt.paid+=payAmount;
-  debt.balance-=payAmount;
-  const payment={id:safeId(), debtId:debt.id, party:debt.party, type:debt.type, paidAmount:payAmount, remaining:debt.balance, date:payDate, note:sanitizeStr(note,200), by:currentUser.username, time:new Date().toISOString()};
-  debtPayments.unshift(payment);
-  localStorage.setItem('gp_debts', JSON.stringify(debts));
-  localStorage.setItem('gp_debt_payments', JSON.stringify(debtPayments.slice(0,500)));
-  if(debt.type==='payable'){
-    const exp={id:safeId(), title:`Payable Payment - ${debt.party}`, amount:payAmount, date:payDate, cat:'Supplier Payment (Payable Debt)', shift:getCurrentShiftByTime(), by:currentUser.username, time:new Date().toISOString(), rate};
-    expenses.unshift(exp);
-    localStorage.setItem('gp_expenses', JSON.stringify(expenses.slice(0,500)));
-    if(firebaseEnabled){ try{ await setDoc(doc(db,'expenses',exp.id), {...exp, ts:serverTimestamp()}); }catch(e){} }
-  }
-  if(firebaseEnabled){ try{ await setDoc(doc(db,'debts',debt.id), {...debt, ts:serverTimestamp()}); await addDoc(collection(db,'debtPayments'), {...payment, ts:serverTimestamp()}); }catch(e){} }
-  await addAudit('DEBT_PAYMENT', `${debt.party} paid ${payAmount} SSP - Remaining ${debt.balance}`,0);
-  closePayDebt();
-  renderDebts();
-  renderExpenses();
-  renderReports();
-  showModal('Payment Recorded', `Paid ${payAmount.toLocaleString()} SSP<br>Remaining: ${debt.balance.toLocaleString()} SSP<br>${debt.balance===0?'✅ Fully Paid!':''}<br>${debt.type==='payable'?'Also added as Expense - Affects Net Profit':''}`);
-};
-window.deleteDebt=async(id)=>{
-  if(currentUser.shift!=='Admin'){ showModal('Access Denied','Only Admin can delete debts'); return; }
-  if(!confirm('Delete this debt record?')) return;
-  debts=debts.filter(d=>d.id!==id);
-  localStorage.setItem('gp_debts', JSON.stringify(debts));
-  if(firebaseEnabled){ try{ await deleteDoc(doc(db,'debts',id)); }catch(e){} }
-  renderDebts();
-};
-
-window.soAddRow=()=>{ const tbody=document.getElementById('soTableBody'); const tr=document.createElement('tr'); tr.innerHTML=`<td class="p-1"><input class="inp so-item text-[11px]" placeholder="Item"></td><td class="p-1"><input type="number" class="inp so-qty text-[11px]" placeholder="Qty"></td><td class="p-1"><input type="number" step="0.01" class="inp so-rate text-[11px]" placeholder="Rate $"></td><td class="p-1"><input type="number" step="0.01" class="inp so-amount text-[11px]" placeholder="Amount $"></td><td class="p-1"><input type="date" class="inp so-expiry text-[11px]"></td><td class="p-1"><button onclick="this.closest('tr').remove(); updateSOTotals();" class="text-red-500 px-1.5 text-[11px]">X</button></td>`; tbody.appendChild(tr); tr.querySelectorAll('input').forEach(inp=>inp.addEventListener('input', updateSOTotals)); };
-function updateSOTotals(){ let total=0; document.querySelectorAll('#soTableBody tr').forEach(tr=>{ const amount=parseFloat(tr.querySelector('.so-amount')?.value||0)||0; total+=amount; }); const usdEl=document.getElementById('soTotalUSD'); const sspEl=document.getElementById('soTotalSSP'); if(usdEl) usdEl.textContent=`USD ${total.toFixed(2)}`; if(sspEl) sspEl.textContent=`${(total*rate).toLocaleString()} SSP`; }
-window.clearSalesOrder=()=>{ document.getElementById('soTableBody').innerHTML=''; for(let i=0;i<3;i++) soAddRow(); updateSOTotals(); };
-window.saveSalesOrder=async()=>{ const rows=document.querySelectorAll('#soTableBody tr'); let saved=0; for(const tr of rows){ const item=tr.querySelector('.so-item').value.trim(); const qty=parseInt(tr.querySelector('.so-qty').value||0); if(!item||!qty) continue; const costVal=parseFloat(tr.querySelector('.so-rate').value||0); const salesVal=parseFloat(tr.querySelector('.so-amount').value||0); const buySSP=Math.round(costVal*rate); const sellSSP=Math.round(salesVal*rate); const med={id:safeId(), name:sanitizeStr(item,100), salesPrice:salesVal, cost:costVal, buy:buySSP, sell:sellSSP, qty, forecasted:qty, unit:'Units', expiry:tr.querySelector('.so-expiry').value||'2027-12-31', date:new Date().toISOString(), rateAtAdd: rate, internal:'', resp:'Administrator', fav:'Normal'}; if(firebaseEnabled){ try{ await setDoc(doc(db,'meds',med.id), {...med, ts:serverTimestamp()}); }catch(e){} } meds.unshift(med); saved++; } localStorage.setItem('gp_meds', JSON.stringify(meds)); renderStock(); renderReports(); clearSalesOrder(); showModal('Saved',`Saved ${saved} items to stock`); };
-function updateLiveTime(){ const el=document.getElementById('liveTime'); if(el) el.textContent=formatJubaTime()+' • '+getCurrentShiftByTime(); }
-setInterval(updateLiveTime, 60000);
-async function loadDebtsFB(){ if(!firebaseEnabled){ renderDebts(); return; } try{ const snap=await getDocs(query(collection(db,'debts'), orderBy('date','desc'), limit(200))); if(snap.size>0){ debts=snap.docs.map(d=>d.data()); localStorage.setItem('gp_debts', JSON.stringify(debts)); } const paySnap=await getDocs(query(collection(db,'debtPayments'), orderBy('time','desc'), limit(200))); if(paySnap.size>0){ debtPayments=paySnap.docs.map(d=>d.data()); localStorage.setItem('gp_debt_payments', JSON.stringify(debtPayments)); } }catch(e){} renderDebts(); }
-(async function init(){ if(!currentUser){ document.getElementById('login').classList.remove('hidden'); document.getElementById('app').classList.add('hidden'); updateLiveTime(); await loadRateFromFirebase(); return; } document.getElementById('login').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); document.getElementById('userBadge').textContent=currentUser.username; await loadRateFromFirebase(); await loadMedsFB(); await loadDebtsFB(); for(let i=0;i<3;i++) soAddRow(); renderStock(); renderReports(); renderExpenses(); renderDebts(); loadShiftReports(); showTab('reports'); updateLiveTime(); searchMeds(''); document.getElementById('debtDate').value=new Date().toISOString().slice(0,10); document.getElementById('expDate').value=new Date().toISOString().slice(0,10); })();
-</script>
 <script>
-if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('./sw.js').then(()=>console.log('Grace Pharmacy V18.2.1 Fix - Chart Restored + Alerts 60d + Edit Restored - Safe')).catch(()=>{});
+/* ================= CORE - OFFLINE FIRST, PROFESSIONAL VERSION ================= */
+function esc(s){ if(s===null||s===undefined) return ''; var d=document.createElement('div'); d.textContent=String(s); return d.innerHTML; }
+function safeId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6).toUpperCase(); }
+function cleanStr(str,max){ if(!str) return ''; return String(str).slice(0,max||200).replace(/[<>]/g,'').trim(); }
+function load(key,fallback){ try{ var v=JSON.parse(localStorage.getItem(key)||'null'); return v===null?fallback:v; }catch(e){ return fallback; } }
+function save(key,val){ try{ localStorage.setItem(key,JSON.stringify(val)); return true; }catch(e){ console.warn('Storage full for',key); return false; } }
+/* FIXED: Juba date, not UTC */
+function todayStr(){ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Juba',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }catch(e){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } }
+function nowISO(){ return new Date().toISOString(); }
+function withStamp(obj){ obj.updatedAt = Date.now(); obj.time = obj.time || nowISO(); return obj; }
+
+/* Users kept inside code for full compatibility with the old version */
+var currentUser = load('gp_user', null);
+function userName(){ return currentUser ? currentUser.username : 'system'; }
+function userShift(){ return currentUser ? currentUser.shift : '-'; }
+function isAdmin(){ return !!(currentUser && currentUser.shift==='Admin'); }
+var USERS = {
+  'admin':{pass:'GraceAdmin@2026!',shift:'Admin'},
+  'cashier.morning':{pass:'GraceMorning2026',shift:'Morning'},
+  'cashier.evening':{pass:'GraceEvening2026',shift:'Evening'}
+};
+var loginAttempts = 0, loginLockedUntil = 0;
+
+var meds = load('gp_meds', []).filter(function(m){ return !m.deleted; });
+var cart = [];
+var rate = parseInt(localStorage.getItem('gp_rate')||'8000') || 8000;
+var expenses = load('gp_expenses', []).filter(function(x){ return !x.deleted; });
+var sales = load('gp_sales', []);
+var shiftReports = load('gp_shift_reports', []);
+var debts = load('gp_debts', []).filter(function(x){ return !x.deleted; });
+var debtPayments = load('gp_debt_payments', []);
+var pendingQueue = load('gp_pending', []);
+var pendingConfirmAction = null, editingMedId = null, payingDebtId = null, lastReport = null;
+var avgSalesCache = null, avgSalesCacheTime = 0;
+
+/* FIXED: Performance - compute average sales once per 60s */
+function buildAvgCache(){
+  if(avgSalesCache && Date.now()-avgSalesCacheTime < 60000) return avgSalesCache;
+  var ago = new Date(); ago.setDate(ago.getDate()-30);
+  var map = {};
+  sales.forEach(function(s){ if(new Date(s.date) >= ago){ (s.items||[]).forEach(function(it){ map[it.id]=(map[it.id]||0)+(it.qty||0); }); } });
+  Object.keys(map).forEach(function(k){ map[k]=map[k]/30; });
+  avgSalesCache = map; avgSalesCacheTime = Date.now(); return map;
+}
+function getAvgDailySales(medId){ return buildAvgCache()[medId] || 0; }
+function getStockDaysLeft(med){ var avg=getAvgDailySales(med.id); if(avg<=0) return 9999; return Math.floor(med.qty/avg); }
+function invalidateAvgCache(){ avgSalesCache=null; }
+
+/* ================= FIREBASE ================= */
+var FB=null, FBDB=null, firebaseReady=false, syncing=false;
+var firebaseConfig = { apiKey: "AIzaSyD14R3WMA_x_r5AaUQismNciaiLQFowgMc", authDomain: "the-grace-78e6c.firebaseapp.com", projectId: "the-grace-78e6c", storageBucket: "the-grace-78e6c.firebasestorage.app", messagingSenderId: "155088026492", appId: "1:155088026492:web:c4b08420f69e36145b42f9" };
+function setSyncUI(state){ var dot=document.getElementById('syncDot'); var txt=document.getElementById('syncText'); if(!dot||!txt) return; if(state==='online'){ dot.className='dot bg-green-500'; txt.textContent='Online - Synced'; } else if(state==='syncing'){ dot.className='dot bg-blue-500'; txt.textContent='Syncing...'; } else { dot.className='dot bg-orange-500'; txt.textContent='Offline - Local ('+pendingQueue.length+' pending)'; } }
+async function initFirebase(){
+  if(firebaseReady) return true;
+  try{
+    var appMod = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
+    var fsMod = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+    FB = fsMod;
+    var app = appMod.initializeApp(firebaseConfig);
+    FBDB = fsMod.getFirestore(app);
+    firebaseReady = true; setSyncUI('online'); return true;
+  }catch(e){ firebaseReady=false; setSyncUI('offline'); return false; }
+}
+function queueCloud(collectionName, id, data, action){
+  pendingQueue = pendingQueue.filter(function(j){ return !(j.collection===collectionName && j.id===id && j.action==='set' && action==='set'); });
+  pendingQueue.push({collection:collectionName, id:id, data:data, action:action||'set', time:nowISO()});
+  save('gp_pending', pendingQueue); setSyncUI('offline'); flushQueue();
+}
+async function cloudSet(collectionName, id, data){
+  data = withStamp(Object.assign({}, data, {id:id}));
+  if(!firebaseReady){ queueCloud(collectionName,id,data,'set'); return; }
+  try{ await FB.setDoc(FB.doc(FBDB, collectionName, id), Object.assign({}, data, {updatedAt: FB.serverTimestamp()}), {merge:true}); setSyncUI('online'); }
+  catch(e){ queueCloud(collectionName,id,data,'set'); }
+}
+async function cloudDelete(collectionName, id){
+  var tomb = withStamp({id:id, deleted:true});
+  if(!firebaseReady){ queueCloud(collectionName,id,tomb,'set'); return; }
+  try{ await FB.setDoc(FB.doc(FBDB, collectionName, id), Object.assign({}, tomb, {updatedAt: FB.serverTimestamp()}), {merge:true}); }
+  catch(e){ queueCloud(collectionName,id,tomb,'set'); }
+}
+async function flushQueue(){
+  if(!firebaseReady || syncing || !pendingQueue.length) return;
+  syncing=true; setSyncUI('syncing');
+  var remaining=[];
+  for(var i=0;i<pendingQueue.length;i++){
+    var job=pendingQueue[i];
+    try{ await FB.setDoc(FB.doc(FBDB, job.collection, job.id), Object.assign({}, job.data, {updatedAt: FB.serverTimestamp()}), {merge:true}); }
+    catch(e){ remaining.push(job); }
+  }
+  pendingQueue=remaining; save('gp_pending', pendingQueue); syncing=false;
+  setSyncUI(pendingQueue.length ? 'offline' : 'online');
+}
+/* FIXED: Last-write-wins by updatedAt */
+function mergeByUpdatedAt(localArr, cloudArr){
+  var map={};
+  cloudArr.forEach(function(it){ if(it && it.id) map[it.id]=it; });
+  localArr.forEach(function(it){
+    if(!it || !it.id) return;
+    var ex = map[it.id];
+    if(!ex) map[it.id]=it;
+    else {
+      var lt = it.updatedAt || 0, ct = (ex.updatedAt && ex.updatedAt.toMillis) ? ex.updatedAt.toMillis() : (ex.updatedAt || 0);
+      if(lt >= ct) map[it.id]=it;
+    }
+  });
+  return Object.values(map).filter(function(x){ return !x.deleted; });
+}
+async function syncNow(){
+  var ok = await initFirebase();
+  if(!ok){ showModal('Offline','No internet. Your data is saved locally and will sync automatically when internet returns. Pending: '+pendingQueue.length); return; }
+  setSyncUI('syncing');
+  try{
+    await flushQueue();
+    var collections = [
+      {name:'meds', key:'gp_meds', assign:function(v){ meds=v; }},
+      {name:'sales', key:'gp_sales', assign:function(v){ sales=v; }},
+      {name:'expenses', key:'gp_expenses', assign:function(v){ expenses=v; }},
+      {name:'debts', key:'gp_debts', assign:function(v){ debts=v; }},
+      {name:'debtPayments', key:'gp_debt_payments', assign:function(v){ debtPayments=v; }},
+      {name:'shiftReports', key:'gp_shift_reports', assign:function(v){ shiftReports=v; }}
+    ];
+    for(var ci=0; ci<collections.length; ci++){
+      var c = collections[ci];
+      try{
+        var q = FB.query(FB.collection(FBDB, c.name), FB.limit(1000));
+        var snap = await FB.getDocs(q);
+        var cloud = snap.docs.map(function(d){ var o=d.data(); o.id=d.id; return o; });
+        var local = load(c.key, []);
+        var merged = mergeByUpdatedAt(local, cloud);
+        c.assign(merged); save(c.key, merged);
+        var cloudIds={}; cloud.forEach(function(it){ if(it&&it.id) cloudIds[it.id]=1; });
+        for(var j=0;j<merged.length;j++){ if(!cloudIds[merged[j].id]){ await FB.setDoc(FB.doc(FBDB, c.name, merged[j].id), Object.assign({}, withStamp(merged[j]), {updatedAt: FB.serverTimestamp()}), {merge:true}); } }
+      }catch(e){ console.warn('Sync failed for', c.name, e); }
+    }
+    try{
+      var rateSnap = await FB.getDoc(FB.doc(FBDB,'settings','dollarRate'));
+      if(rateSnap.exists() && rateSnap.data().rate>=1000){
+        var cloudRate = parseInt(rateSnap.data().rate);
+        var localRateTime = parseInt(localStorage.getItem('gp_rate_time')||'0');
+        if(cloudRate!==rate && Date.now()-localRateTime>60000){ rate=cloudRate; localStorage.setItem('gp_rate', String(rate)); }
+      }
+    }catch(e){}
+    await flushQueue();
+    invalidateAvgCache();
+    updateRateUI(); renderExpenses(); renderDebts(); loadShiftReports(); updateAlerts(); searchMeds('');
+    setSyncUI(pendingQueue.length ? 'offline' : 'online');
+    showModal('Sync Complete','Synced with Firebase. Pending: '+pendingQueue.length);
+  }catch(e){ setSyncUI('offline'); showModal('Sync Failed','Check internet. Data is safe locally.'); }
+}
+window.addEventListener('online', function(){ syncNow(); });
+window.addEventListener('offline', function(){ firebaseReady=false; setSyncUI('offline'); });
+
+/* ================= TIME / SHIFT - JUBA ================= */
+function getJubaParts(){ try{ var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Juba',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()); var h=parseInt(parts.find(function(p){return p.type==='hour';}).value); var m=parseInt(parts.find(function(p){return p.type==='minute';}).value); return {h:h,m:m,totalMin:h*60+m}; }catch(e){ var d=new Date(); return {h:d.getHours(),m:d.getMinutes(),totalMin:d.getHours()*60+d.getMinutes()}; } }
+function getCurrentShiftByTime(){ var t=getJubaParts(); if(t.totalMin>=480 && t.totalMin<840) return 'Morning'; if(t.totalMin>=840 && t.totalMin<1260) return 'Evening'; if(t.totalMin<480) return 'Morning'; return 'Evening'; }
+function formatJubaTime(){ var t=getJubaParts(); var h=t.h%12||12; var ampm=t.h>=12?'PM':'AM'; return String(h).padStart(2,'0')+':'+String(t.m).padStart(2,'0')+' '+ampm+' Juba'; }
+
+/* ================= AUTH - Inside code, same as old version ================= */
+function doLogin(){
+  var now=Date.now();
+  if(now<loginLockedUntil){ var el=document.getElementById('loginError'); el.textContent='Too many attempts. Try again in 30 seconds.'; el.classList.remove('hidden'); return; }
+  var u=document.getElementById('u').value.trim().toLowerCase(); var p=document.getElementById('p').value; var el2=document.getElementById('loginError');
+  if(!USERS[u] || USERS[u].pass!==p){ loginAttempts++; if(loginAttempts>=5){ loginLockedUntil=now+30000; loginAttempts=0; } el2.textContent='Invalid username or password.'; el2.classList.remove('hidden'); return; }
+  currentUser={username:u,shift:USERS[u].shift}; save('gp_user',currentUser); location.reload();
+}
+function doLogout(){ localStorage.removeItem('gp_user'); location.reload(); }
+function showModal(title,body,showCancel,onConfirm){ document.getElementById('modalTitle').textContent=title; document.getElementById('modalBody').innerHTML=body; document.getElementById('modalCancel').classList.toggle('hidden',!showCancel); document.getElementById('customModal').classList.remove('hidden'); pendingConfirmAction=onConfirm||null; }
+function closeModal(c){ document.getElementById('customModal').classList.add('hidden'); if(c && typeof pendingConfirmAction==='function') pendingConfirmAction(); pendingConfirmAction=null; }
+function backupData(){
+  try{
+    var last = parseInt(localStorage.getItem('gp_backup_time')||'0');
+    if(Date.now()-last < 60000) return;
+    localStorage.setItem('gp_backup_time', String(Date.now()));
+    if(meds.length) save('gp_meds_backup',{time:nowISO(),meds:meds});
+    if(sales.length) save('gp_sales_backup',sales);
+  }catch(e){}
+}
+setInterval(backupData,60000);
+function restoreBackup(){
+  var b=load('gp_meds_backup',null);
+  if(!b || !b.meds || !b.meds.length) return showModal('No Backup','No backup found');
+  var ids={}; meds.forEach(function(m){ ids[m.id]=1; });
+  var missing=b.meds.filter(function(m){ return !ids[m.id] && !m.deleted; });
+  if(!missing.length) return showModal('Backup','No missing medicines. Total: '+meds.length);
+  showModal('Restore Backup','Restore '+missing.length+' missing medicines from backup?', true, function(){
+    meds=missing.concat(meds); save('gp_meds',meds);
+    meds.forEach(function(m){ cloudSet('meds', m.id, m); });
+    renderStock(); updateAlerts(); showModal('Restored','Restored '+missing.length+' medicines.');
+  });
+}
+
+/* ================= RATE ================= */
+function updateRateUI(){ var set=function(id,t){ var el=document.getElementById(id); if(el) el.textContent=t; }; set('posRate',rate.toLocaleString()+' SSP'); set('rateBadgeHeader','Rate: '+rate.toLocaleString()+' SSP'); set('rateInputDisplay',rate.toLocaleString()); set('medsCountDisplay',meds.filter(function(m){return !m.deleted;}).length); var s=document.getElementById('stockSearch'); renderStock(s?s.value:''); renderCart(); updateAlerts(); }
+function editRate(){ if(!isAdmin()){ showModal('Access Denied','Only Admin can edit rate.'); return; } showModal('Edit Dollar Rate','<div class="space-y-3"><div class="p-3 bg-gray-50 border rounded-xl"><p class="text-[11px] text-gray-500">Current Rate</p><p class="font-bold text-[18px]">'+rate.toLocaleString()+' SSP</p></div><div><label class="text-[12px] font-bold">New Rate 1$ = ? SSP</label><input id="newRateInputModal" type="number" min="1000" step="100" value="'+rate+'" class="inp mt-1 font-bold"></div></div>',true,function(){ var v=parseInt(document.getElementById('newRateInputModal').value||'0'); if(!v || v<1000){ showModal('Error','Rate must be >= 1000'); return; } rate=v; localStorage.setItem('gp_rate',String(rate)); localStorage.setItem('gp_rate_time',String(Date.now())); meds.forEach(function(m){ if(typeof m.salesPrice==='number') m.sell=Math.round(m.salesPrice*rate); m.updatedAt=Date.now(); }); save('gp_meds',meds); cloudSet('settings','dollarRate',{rate:v,by:userName(),date:nowISO()}); updateRateUI(); showModal('Rate Updated','Rate changed to '+v+' SSP. Will sync when online.'); }); }
+function showTab(t){ document.querySelectorAll('.tab-content').forEach(function(x){ x.classList.add('hidden'); }); var tabEl=document.getElementById('tab-'+t); if(tabEl) tabEl.classList.remove('hidden'); document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('tabA'); b.classList.add('tabN'); }); var a=document.querySelector('[data-tab="'+t+'"]'); if(a){ a.classList.remove('tabN'); a.classList.add('tabA'); } if(t==='pos') setTimeout(function(){ searchMeds(''); },150); if(t==='reports') updateAlerts(); if(t==='shifts') loadShiftReports(); if(t==='expenses') renderExpenses(); if(t==='stock') renderStock(); if(t==='debts') renderDebts(); }
+function usd(s){ return (s/rate).toFixed(2); }
+function getExpiryStatus(d){ if(!d) return {text:'No Expiry',cls:'bg-green-50 text-green-700',days:9999,row:''}; var t=new Date(todayStr()); var e=new Date(d); if(isNaN(e.getTime())) return {text:'No Expiry',cls:'bg-green-50 text-green-700',days:9999,row:''}; var diff=Math.ceil((e-t)/86400000); if(diff<0) return {text:'Expired '+diff+'d',cls:'bg-red-100 text-red-700',days:diff,row:'bg-red-50'}; if(diff<=30) return {text:'Critical '+diff+'d',cls:'bg-red-100 text-red-700',days:diff,row:'bg-red-50'}; if(diff<=60) return {text:'Warning '+diff+'d',cls:'bg-orange-100 text-orange-700',days:diff,row:'bg-orange-50'}; return {text:diff+'d Safe',cls:'bg-green-50 text-green-700',days:diff,row:''}; }
+function goToStockFilter(type){ var f=document.getElementById('expiryFilter'); if(f) f.value=type; showTab('stock'); renderStock(); }
+
+/* ================= POS ================= */
+function searchMeds(term){ term=(term||'').toLowerCase().trim(); var list=document.getElementById('medsList'); if(!list) return; var active=meds.filter(function(m){ return !m.deleted; }); if(active.length===0){ list.innerHTML='<div class="p-6 text-center text-gray-400 text-[12px]">No medicines found. Import first.</div>'; return; } var filtered=term==='' ? active.slice(0,100) : active.filter(function(m){ return (m.name||'').toLowerCase().includes(term); }).slice(0,100); if(!filtered.length){ list.innerHTML='<div class="p-4 text-center text-gray-400 text-[11px]">No results for "'+esc(term)+'"</div>'; return; } list.innerHTML=filtered.map(function(m){ var ex=getExpiryStatus(m.expiry); var blocked=ex.days<0; var dl=getStockDaysLeft(m); return '<div class="card p-2.5 border '+ex.row+'"><div class="flex justify-between items-start"><span class="font-bold text-[12px]">'+esc(m.name)+'</span><span class="badge '+ex.cls+' text-[9px]">'+ex.text+'</span></div><div class="text-[10px] text-gray-500 mt-1">$'+m.salesPrice+' - '+m.sell.toLocaleString()+' SSP - Qty '+m.qty+' - '+(dl===9999?'No sales':dl+'d left')+' '+(m.qty<=5?' - Low Stock':'')+'</div><button onclick="addToCart(\''+m.id+'\')" class="'+(blocked?'bg-gray-300 text-gray-500':'btn')+' w-full mt-1.5 text-[11px] py-1.5 rounded-lg" '+(blocked?'disabled':'')+'>'+(blocked?'Expired - Blocked':'Add to Cart')+'</button></div>'; }).join(''); var pc=document.getElementById('posCount'); if(pc) pc.textContent='Showing '+filtered.length+' of '+active.length+' medicines - Type to search all'; }
+function addToCart(id){ var med=meds.find(function(m){ return m.id===id; }); if(!med || med.qty<=0){ showModal('Out of Stock','This item is out of stock'); return; } var ex=getExpiryStatus(med.expiry); if(ex.days<0){ showModal('Expired','This medicine is expired - blocked'); return; } var item=cart.find(function(c){ return c.id===med.id; }); if(item){ if(item.qty<med.qty) item.qty++; else { showModal('Stock Limit','Only '+med.qty+' available'); return; } } else cart.push({id:med.id,name:med.name,sell:med.sell,buy:med.buy,qty:1,salesPrice:med.salesPrice,cost:med.cost,unit:med.unit}); renderCart(); }
+function renderCart(){ var list=document.getElementById('cartList'); if(!list) return; if(!cart.length) list.innerHTML='<div class="p-6 text-center text-gray-400 text-[11px]">Cart is empty<br><span class="text-[10px]">Search and add</span></div>'; else list.innerHTML=cart.map(function(c){ var med=meds.find(function(m){ return m.id===c.id; }); var max=med?med.qty:99; return '<div class="flex items-center justify-between p-2 bg-gray-50 rounded-lg border text-[11px]"><div class="flex-1"><p class="font-bold">'+esc(c.name)+'</p><p class="text-[10px] text-gray-500">'+c.sell.toLocaleString()+' SSP</p></div><div class="flex items-center gap-1"><button onclick="updateCartQty(\''+c.id+'\',-1)" class="qty-btn">-</button><input type="number" min="1" max="'+max+'" value="'+c.qty+'" onchange="setCartQty(\''+c.id+'\',this.value)" class="qty-input"><button onclick="updateCartQty(\''+c.id+'\',1)" class="qty-btn">+</button></div><div class="ml-2 text-right"><p class="font-bold text-[10px]">'+(c.sell*c.qty).toLocaleString()+' SSP</p><button onclick="removeFromCart(\''+c.id+'\')" class="text-red-500 text-[10px]">Remove</button></div></div>'; }).join(''); var t=cart.reduce(function(s,c){ return s+c.sell*c.qty; },0); var p=cart.reduce(function(s,c){ return s+(c.sell-c.buy)*c.qty; },0); var e1=document.getElementById('cartTotal'); if(e1) e1.textContent=t.toLocaleString()+' SSP'; var e2=document.getElementById('cartTotalUSD'); if(e2) e2.textContent='$'+usd(t); var e3=document.getElementById('cartCount'); if(e3) e3.textContent=cart.reduce(function(s,c){ return s+c.qty; },0); var e4=document.getElementById('cartProfit'); if(e4) e4.textContent = isAdmin() ? p.toLocaleString()+' SSP' : '***'; }
+function updateCartQty(id,d){ var it=cart.find(function(c){ return c.id===id; }); if(!it) return; var med=meds.find(function(m){ return m.id===id; }); var max=med?med.qty:99; var n=it.qty+d; if(n<1) n=1; if(n>max){ showModal('Stock Limit','Only '+max+' available'); n=max; } it.qty=n; renderCart(); }
+function setCartQty(id,v){ var it=cart.find(function(c){ return c.id===id; }); if(!it) return; var med=meds.find(function(m){ return m.id===id; }); var max=med?med.qty:99; var n=parseInt(v||1); if(isNaN(n)||n<1) n=1; if(n>max) n=max; it.qty=n; renderCart(); }
+function removeFromCart(id){ cart=cart.filter(function(c){ return c.id!==id; }); renderCart(); }
+function clearCart(){ cart=[]; renderCart(); }
+function checkout(){ if(!currentUser){ showModal('Login Required','Please login first'); return; } if(!cart.length){ showModal('Empty Cart','Cart is empty'); return; } for(var i=0;i<cart.length;i++){ var c=cart[i]; var m=meds.find(function(mm){ return mm.id===c.id; }); if(!m || c.qty>m.qty){ showModal('Stock Error',c.name+' - Available '+(m?m.qty:0)+', Requested '+c.qty); return; } if(getExpiryStatus(m.expiry).days<0){ showModal('Expired',c.name+' is expired'); return; } } var merged={}; var clean=[]; cart.forEach(function(c){ if(merged[c.id]) merged[c.id].qty+=c.qty; else { merged[c.id]={id:c.id,name:c.name,sell:c.sell,buy:c.buy,qty:c.qty,salesPrice:c.salesPrice,cost:c.cost,unit:c.unit}; clean.push(merged[c.id]); } }); cart=clean; var total=cart.reduce(function(s,c){ return s+c.sell*c.qty; },0); var totalBuy=cart.reduce(function(s,c){ return s+c.buy*c.qty; },0); var profit=total-totalBuy; var sh=getCurrentShiftByTime(); cart.forEach(function(c){ var m2=meds.find(function(mm){ return mm.id===c.id; }); if(m2){ m2.qty=Math.max(0,m2.qty-c.qty); m2.updatedAt=Date.now(); cloudSet('meds', m2.id, m2); } }); save('gp_meds',meds); var rec=withStamp({id:safeId(),items:cart,total:total,totalBuy:totalBuy,profit:profit,totalUSD:parseFloat(usd(total)),by:userName(),shift:userShift(),jubaShift:sh,time:nowISO(),date:todayStr(),rate:rate}); sales.unshift(rec); save('gp_sales',sales.slice(0,1000)); cloudSet('sales', rec.id, rec); invalidateAvgCache(); cart=[]; renderCart(); renderStock(); updateAlerts(); loadShiftReports(); searchMeds(''); showModal('Sale Completed','Total: '+total.toLocaleString()+' SSP ($'+usd(total)+')'+(isAdmin() ? '<br>Profit: '+profit.toLocaleString()+' SSP' : '')+'<br><span class="text-[11px] text-gray-500">Saved locally. Will sync when online.</span>'); }
+
+/* ================= STOCK ================= */
+function addMed(){ if(!currentUser){ showModal('Login Required','Please login first'); return; } var name=document.getElementById('mName').value.trim(); if(!name){ showModal('Error','Name is required'); return; } var salesPrice=parseFloat(document.getElementById('mSales').value||0); var cost=parseFloat(document.getElementById('mCost').value||0); var qty=parseInt(document.getElementById('mQty').value||0); var expiry=document.getElementById('mExpiry').value||'2027-12-31'; if(salesPrice<0||cost<0||qty<0){ showModal('Error','Price and quantity cannot be negative'); return; } if(salesPrice<=0){ showModal('Error','Sales price must be greater than 0'); return; } var med=withStamp({id:safeId(),name:cleanStr(name,100),salesPrice:salesPrice,cost:cost,buy:Math.round(cost*rate),sell:Math.round(salesPrice*rate),qty:qty,forecasted:qty,unit:'Units',expiry:expiry,internal:'',resp:'Administrator',fav:'Normal',date:nowISO(),rateAtAdd:rate}); meds.unshift(med); save('gp_meds',meds); cloudSet('meds', med.id, med); renderStock(); searchMeds(''); updateAlerts(); ['mName','mSales','mCost','mQty','mExpiry'].forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; }); }
+function importBulk(){ var file=document.getElementById('bulkFile').files[0]; if(!file){ showModal('Error','Select file first'); return; } var reader=new FileReader(); reader.onload=function(e){ try{ var data=new Uint8Array(e.target.result); var wb=XLSX.read(data,{type:'array'}); var ws=wb.Sheets[wb.SheetNames[0]]; var rows=XLSX.utils.sheet_to_json(ws,{defval:''}); var saved=0, mergedCount=0; rows.forEach(function(r){ var name=(r.Name||r.name||'').toString().trim(); if(!name) return; var sp=parseFloat(r['Sales Price']||0)||0; var cost=parseFloat(r.Cost||0)||0; var qty=parseInt(r['Quantity On Hand']||0)||0; if(sp<0||cost<0||qty<0) return; var existing=meds.find(function(m){ return !m.deleted && m.name.toLowerCase()===name.toLowerCase(); }); if(existing){ existing.qty+=qty; if(sp){ existing.salesPrice=sp; existing.sell=Math.round(sp*rate); } if(cost){ existing.cost=cost; existing.buy=Math.round(cost*rate); } existing.updatedAt=Date.now(); mergedCount++; cloudSet('meds', existing.id, existing); return; } var med=withStamp({id:safeId(),name:cleanStr(name,100),salesPrice:sp,cost:cost,buy:Math.round(cost*rate),sell:Math.round(sp*rate),qty:qty,forecasted:qty,unit:'Units',expiry:'2027-12-31',internal:'',resp:'Administrator',fav:'Normal',date:nowISO(),rateAtAdd:rate}); meds.unshift(med); saved++; cloudSet('meds', med.id, med); }); save('gp_meds',meds); document.getElementById('importMsg').textContent='Imported '+saved+' new, merged '+mergedCount+' existing'; document.getElementById('importMsg').classList.remove('hidden'); renderStock(); searchMeds(''); updateAlerts(); }catch(err){ showModal('Import Error',esc(err.message)); } }; reader.readAsArrayBuffer(file); }
+function downloadTemplate(){ var ws=XLSX.utils.json_to_sheet([{Name:'AMOXICILLIN 500MG','Sales Price':5,Cost:3,'Quantity On Hand':100}]); var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Template'); XLSX.writeFile(wb,'Grace_Pharmacy_Template.xlsx'); }
+function deleteMed(id){ if(!isAdmin()){ showModal('Access Denied','Only Admin can delete'); return; } var med=meds.find(function(m){ return m.id===id; }); showModal('Delete Medicine','Delete this medicine? '+(med?esc(med.name):''), true, function(){ var target=meds.find(function(m){ return m.id===id; }); if(target){ target.deleted=true; target.updatedAt=Date.now(); } save('gp_meds',meds); cloudDelete('meds', id); renderStock(); updateAlerts(); }); }
+function editMed(id){ var med=meds.find(function(m){ return m.id===id; }); if(!med) return; editingMedId=id; document.getElementById('editMedName').textContent=med.name; document.getElementById('editSales').value=med.salesPrice; document.getElementById('editCost').value=med.cost; document.getElementById('editQty').value=med.qty; document.getElementById('editExpiry').value=med.expiry||''; document.getElementById('editMedModal').classList.remove('hidden'); }
+function closeEditMed(){ document.getElementById('editMedModal').classList.add('hidden'); editingMedId=null; }
+function saveEditMed(){ if(!editingMedId) return; var med=meds.find(function(m){ return m.id===editingMedId; }); if(!med) return; var ns=parseFloat(document.getElementById('editSales').value||0); var nc=parseFloat(document.getElementById('editCost').value||0); var nq=parseInt(document.getElementById('editQty').value||0); if(ns<0||nc<0||nq<0){ showModal('Error','Values cannot be negative'); return; } med.salesPrice=ns; med.cost=nc; med.qty=nq; med.expiry=document.getElementById('editExpiry').value||med.expiry; med.buy=Math.round(med.cost*rate); med.sell=Math.round(med.salesPrice*rate); med.updatedAt=Date.now(); save('gp_meds',meds); cloudSet('meds', med.id, med); closeEditMed(); renderStock(); updateAlerts(); showModal('Updated','Medicine updated successfully'); }
+function renderStock(filter){ var tbody=document.getElementById('stockTable'); if(!tbody) return; var list=meds.filter(function(m){ return !m.deleted; }); var ftEl=document.getElementById('expiryFilter'); var ft=ftEl?ftEl.value:'All'; if(ft==='Expired') list=list.filter(function(m){ return getExpiryStatus(m.expiry).days<0; }); else if(ft==='Expiring60') list=list.filter(function(m){ var d=getExpiryStatus(m.expiry).days; return d>=0 && d<=60; }); else if(ft==='LowStock') list=list.filter(function(m){ return m.qty<=5 || getStockDaysLeft(m)<=60; }); if(filter){ var f=filter.toLowerCase(); list=list.filter(function(m){ return (m.name||'').toLowerCase().includes(f); }); } tbody.innerHTML=list.map(function(m){ var ex=getExpiryStatus(m.expiry); var dl=getStockDaysLeft(m); return '<tr class="border-b hover:bg-gray-50 '+ex.row+'"><td class="p-2.5 font-bold text-[11px] cursor-pointer" onclick="editMed(\''+m.id+'\')">'+esc(m.name)+'<br><span class="text-[9px] text-gray-400">Click to edit</span></td><td class="p-2.5 text-[11px]">$'+m.salesPrice+'<br><span class="text-[9px]">'+m.sell.toLocaleString()+' SSP</span></td><td class="p-2.5 text-[11px]">'+(isAdmin() ? '$'+m.cost+'<br><span class="text-green-600 font-bold text-[10px]">'+(m.sell-m.buy).toLocaleString()+' SSP</span>' : '***')+'</td><td class="p-2.5 font-bold '+(m.qty<=5?'text-red-600':'')+'">'+m.qty+'</td><td class="p-2.5"><span class="badge '+ex.cls+' text-[9px]">'+ex.text+'</span></td><td class="p-2.5 text-[11px] '+(dl<=60?'text-red-600 font-bold':'')+'">'+(dl===9999?'No sales data':dl+' days')+'</td><td class="p-2.5"><div class="flex gap-1"><button onclick="editMed(\''+m.id+'\')" class="bg-[#0A5C36] text-white px-2 py-1 rounded-full text-[10px]">Edit</button>'+(isAdmin() ? '<button onclick="deleteMed(\''+m.id+'\')" class="bg-red-100 text-red-600 px-2 py-1 rounded-full text-[10px]">Delete</button>' : '')+'</div></td></tr>'; }).join(''); var sc=document.getElementById('stockCount'); if(sc) sc.textContent='Showing '+list.length+' of '+meds.filter(function(m){return !m.deleted;}).length+' medicines'; }
+
+/* ================= REPORTS ================= */
+function getFilteredSales(f,t,shift){ return sales.filter(function(s){ return s.date>=f && s.date<=t && (shift==='All' || s.jubaShift===shift || s.shift===shift); }); }
+function getFilteredExpenses(f,t,shift){ return expenses.filter(function(e){ return !e.deleted && e.date>=f && e.date<=t && (shift==='All' || e.shift===shift); }); }
+function setRepQuick(mode){ var today=new Date(); var f=new Date(), t=new Date(); if(mode==='today'){ f=today; t=today; } if(mode==='week'){ f=new Date(today); f.setDate(today.getDate()-6); t=today; } if(mode==='month'){ f=new Date(today.getFullYear(),today.getMonth(),1); t=today; } if(mode==='year'){ f=new Date(today.getFullYear(),0,1); t=today; } document.getElementById('repFrom').value=f.toISOString().slice(0,10); document.getElementById('repTo').value=t.toISOString().slice(0,10); generateReport(); }
+function generateReport(){
+  var f=document.getElementById('repFrom').value, t=document.getElementById('repTo').value, type=document.getElementById('repType').value, shift=document.getElementById('repShift').value;
+  var err=document.getElementById('repError');
+  /* NEW: Cashier permission - Financial / Full reports are Admin only */
+  if(!isAdmin()){
+    if(type==='financial' || type==='all'){ showModal('Access Denied','Financial reports are Admin only. Cashiers can view Sales Report for their own shift.'); return; }
+    shift = userShift();
+  }
+  if(!f || !t){ err.textContent='Please select both From Date and To Date. For one day, put the same day in both fields.'; err.classList.remove('hidden'); return; }
+  if(f>t){ err.textContent='From Date must be before To Date.'; err.classList.remove('hidden'); return; }
+  err.classList.add('hidden');
+  var fSales=getFilteredSales(f,t,shift), fExp=getFilteredExpenses(f,t,shift), fPay=debtPayments.filter(function(p){ return p.date>=f && p.date<=t; });
+  var revenue=0,cogs=0,gross=0,qty=0; var byMed={};
+  fSales.forEach(function(s){ (s.items||[]).forEach(function(it){ var q=Number(it.qty||0), rev=q*Number(it.sell||0), cost=q*Number(it.buy||0); revenue+=rev; cogs+=cost; gross+=rev-cost; qty+=q; if(!byMed[it.id]) byMed[it.id]={name:it.name,qty:0,revenue:0,cost:0,profit:0}; byMed[it.id].qty+=q; byMed[it.id].revenue+=rev; byMed[it.id].cost+=cost; byMed[it.id].profit+=rev-cost; }); });
+  var totalExp=fExp.reduce(function(a,e){ return a+Number(e.amount||0); },0), net=gross-totalExp;
+  var rec=fPay.filter(function(p){ return p.type==='receivable'; }).reduce(function(a,p){ return a+Number(p.paidAmount||0); },0), pay=fPay.filter(function(p){ return p.type==='payable'; }).reduce(function(a,p){ return a+Number(p.paidAmount||0); },0), cash=revenue-totalExp+rec-pay;
+  var stockBuy=meds.filter(function(m){return !m.deleted;}).reduce(function(a,m){ return a+Number(m.buy||0)*Number(m.qty||0); },0), stockSell=meds.filter(function(m){return !m.deleted;}).reduce(function(a,m){ return a+Number(m.sell||0)*Number(m.qty||0); },0);
+  lastReport={f:f,t:t,type:type,shift:shift,revenue:revenue,cogs:cogs,gross:gross,totalExp:totalExp,net:net,rec:rec,pay:pay,cash:cash,qty:qty,trans:fSales.length,stockBuy:stockBuy,stockSell:stockSell,byMed:byMed,fExp:fExp,fSales:fSales};
+  document.getElementById('rPeriod').textContent = f===t ? 'Date: '+f+' - One Day' : 'Period: '+f+' to '+t+' - '+shift+' Shifts';
+  document.getElementById('rTitle').textContent = type==='financial'?'FINANCIAL - PROFIT AND LOSS':type==='sales'?'SALES REPORT':type==='stock'?'STOCK REPORT':type==='shortage'?'SHORTAGE REPORT':type==='expiry'?'EXPIRY REPORT':type==='expenses'?'EXPENSES REPORT':type==='debts'?'DEBTS AND CASH FLOW':'FULL REPORT';
+  if(isAdmin()){
+    document.getElementById('repCards').innerHTML='<div class="grid md:grid-cols-4 gap-2 mb-3"><div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Revenue</p><p class="font-bold text-[16px] text-[#0A5C36]">'+revenue.toLocaleString()+' SSP</p><p class="text-[10px] text-gray-400">$'+usd(revenue)+' - '+fSales.length+' sales</p></div><div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Gross Profit</p><p class="font-bold text-[16px] text-green-700">'+gross.toLocaleString()+' SSP</p><p class="text-[10px] text-gray-400">COGS: '+cogs.toLocaleString()+' SSP</p></div><div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Expenses</p><p class="font-bold text-[16px] text-red-600">'+totalExp.toLocaleString()+' SSP</p></div><div class="card p-3 text-center bg-[#0A5C36] text-white"><p class="text-[11px] opacity-80">NET PROFIT</p><p class="font-bold text-[18px] text-[#C8A951]">'+net.toLocaleString()+' SSP</p><p class="text-[10px] opacity-70">Cash: '+cash.toLocaleString()+' SSP</p></div></div>';
+  } else {
+    document.getElementById('repCards').innerHTML='<div class="grid md:grid-cols-2 gap-2 mb-3"><div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Revenue - Your Shift</p><p class="font-bold text-[16px] text-[#0A5C36]">'+revenue.toLocaleString()+' SSP</p><p class="text-[10px] text-gray-400">'+fSales.length+' sales</p></div><div class="card p-3 text-center"><p class="text-[11px] text-gray-500">Items Sold</p><p class="font-bold text-[16px]">'+qty+'</p></div></div>';
+  }
+  var html='';
+  if(isAdmin() && (type==='financial'||type==='all')){ html+='<h3 class="font-bold text-[#0A5C36]">1. Profit and Loss - Revenue - COGS = Gross - Expenses = Net</h3><table class="w-full text-[12px] mt-2"><tr class="border-b"><td class="p-2">Revenue / Sales ('+qty+' items)</td><td class="p-2 text-right font-bold">'+revenue.toLocaleString()+' SSP</td></tr><tr class="border-b"><td class="p-2">Less: Cost of Goods Sold (COGS)</td><td class="p-2 text-right">('+cogs.toLocaleString()+')</td></tr><tr class="bg-green-50 border-b"><td class="p-2 font-bold">Gross Profit</td><td class="p-2 text-right font-bold">'+gross.toLocaleString()+' SSP</td></tr><tr class="border-b"><td class="p-2">Less: Total Operating Expenses</td><td class="p-2 text-right">('+totalExp.toLocaleString()+')</td></tr><tr class="bg-[#0A5C36] text-white"><td class="p-2 font-bold">NET PROFIT / (LOSS)</td><td class="p-2 text-right font-bold">'+net.toLocaleString()+' SSP</td></tr></table>'; }
+  if(type==='sales'||type==='all'){ html+='<h3 class="font-bold text-[#0A5C36] mt-4">Sales Report by Medicine</h3><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty</th><th class="text-right">Revenue</th>'+(isAdmin() ? '<th class="text-right">COGS</th><th class="text-right">Profit</th>' : '')+'</tr></thead>'+Object.values(byMed).sort(function(a,b){ return b.revenue-a.revenue; }).map(function(m){ return '<tr class="border-b"><td class="p-2 font-bold">'+esc(m.name)+'</td><td class="p-2 text-center">'+m.qty+'</td><td class="p-2 text-right">'+m.revenue.toLocaleString()+'</td>'+(isAdmin() ? '<td class="p-2 text-right">'+m.cost.toLocaleString()+'</td><td class="p-2 text-right text-green-700 font-bold">'+m.profit.toLocaleString()+'</td>' : '')+'</tr>'; }).join('')+'</table>'; if(!Object.keys(byMed).length) html+='<p class="p-3 text-center text-gray-400 text-[12px]">No sales in this period</p>'; }
+  if(isAdmin() && (type==='stock'||type==='all')){ var activeMeds=meds.filter(function(m){return !m.deleted;}); html+='<h3 class="font-bold text-[#0A5C36] mt-4">Stock Report - Current Stock as of Today (Not Historical)</h3><p class="text-[11px] text-gray-500">This stock value is the current stock now, not the stock on the report date.</p><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty</th><th>Buy $</th><th>Sell $</th><th class="text-right">Value at Cost</th><th>Status</th></tr></thead>'+activeMeds.map(function(m){ var d=getExpiryStatus(m.expiry).days; return '<tr class="border-b"><td class="p-2 font-bold">'+esc(m.name)+'</td><td class="p-2 text-center '+(m.qty<=5?'text-red-600 font-bold':'')+'">'+m.qty+'</td><td class="p-2 text-center">$'+m.cost+'</td><td class="p-2 text-center">$'+m.salesPrice+'</td><td class="p-2 text-right">'+(m.buy*m.qty).toLocaleString()+' SSP</td><td class="p-2 text-center">'+(d<0?'EXPIRED':m.qty===0?'OUT OF STOCK':m.qty<=5?'LOW STOCK':'IN STOCK')+'</td></tr>'; }).join('')+'</table><p class="mt-2 font-bold">Total Stock at Cost: '+stockBuy.toLocaleString()+' SSP ($'+usd(stockBuy)+') | At Retail: '+stockSell.toLocaleString()+' SSP | Expected Profit: '+(stockSell-stockBuy).toLocaleString()+' SSP</p>'; }
+  if(type==='shortage'||type==='all'){ var lowMeds=meds.filter(function(m){ return !m.deleted && m.qty<=5; }); html+='<h3 class="font-bold text-[#0A5C36] mt-4">Shortage / Low Stock Report</h3><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty Left</th><th>Min Alert</th><th>Need to Order</th>'+(isAdmin() ? '<th class="text-right">Cost to Restock</th>' : '')+'</tr></thead>'+lowMeds.map(function(m){ return '<tr class="border-b"><td class="p-2 font-bold">'+esc(m.name)+'</td><td class="p-2 text-center text-red-600 font-bold">'+m.qty+'</td><td class="p-2 text-center">5</td><td class="p-2 text-center">'+Math.max(0,10-m.qty)+'</td>'+(isAdmin() ? '<td class="p-2 text-right">'+(Math.max(0,10-m.qty)*m.buy).toLocaleString()+' SSP</td>' : '')+'</tr>'; }).join('')+'</table>'; if(!lowMeds.length) html+='<p class="p-3 text-center text-gray-400">No shortage - All stock sufficient</p>'; }
+  if(type==='expiry'||type==='all'){ html+='<h3 class="font-bold text-[#0A5C36] mt-4">Expiry Report - 60 Days Alert</h3><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Medicine</th><th>Qty</th><th>Expiry</th><th>Days Left</th><th>Status</th></tr></thead>'+meds.filter(function(m){return !m.deleted;}).map(function(m){ var d=getExpiryStatus(m.expiry).days; return '<tr class="border-b '+(d<0?'bg-red-50':d<=60?'bg-orange-50':'')+'"><td class="p-2 font-bold">'+esc(m.name)+'</td><td class="p-2 text-center">'+m.qty+'</td><td class="p-2 text-center">'+(m.expiry||'-')+'</td><td class="p-2 text-center">'+(d===9999?'-':d)+'</td><td class="p-2 text-center font-bold '+(d<0?'text-red-700':d<=60?'text-orange-600':'text-green-700')+'">'+(d<0?'EXPIRED - BLOCKED':d<=30?'CRITICAL 30D':d<=60?'WARNING 60D':'SAFE')+'</td></tr>'; }).join('')+'</table>'; }
+  if(isAdmin() && (type==='expenses'||type==='all')){ html+='<h3 class="font-bold text-[#0A5C36] mt-4">Expenses Report</h3><table class="w-full text-[11px] mt-2"><thead class="bg-gray-50"><tr><th class="p-2 text-left">Date</th><th class="p-2 text-left">Title</th><th>Category</th><th class="text-right">Amount</th></tr></thead>'+fExp.map(function(e){ return '<tr class="border-b"><td class="p-2">'+e.date+'</td><td class="p-2 font-bold">'+esc(e.title)+'</td><td class="p-2 text-center">'+esc(e.category||e.cat||'General')+'</td><td class="p-2 text-right text-red-600">'+Number(e.amount).toLocaleString()+' SSP</td></tr>'; }).join('')+'</table>'; if(!fExp.length) html+='<p class="p-3 text-center text-gray-400">No expenses in this period</p>'; html+='<p class="mt-2 font-bold">Total Expenses: '+totalExp.toLocaleString()+' SSP</p>'; }
+  if(isAdmin() && (type==='debts'||type==='all')){ var recBal=debts.filter(function(d){ return !d.deleted && d.type==='receivable'; }).reduce(function(a,d){ return a+Number(d.amount||0)-Number(d.paid||0); },0); var payBal=debts.filter(function(d){ return !d.deleted && d.type==='payable'; }).reduce(function(a,d){ return a+Number(d.amount||0)-Number(d.paid||0); },0); html+='<h3 class="font-bold text-[#0A5C36] mt-4">Debts and Cash Flow</h3><p class="text-[12px]">Receivable Collected: <b>'+rec.toLocaleString()+' SSP</b> | Payable Paid: <b>'+pay.toLocaleString()+' SSP</b></p><p class="text-[12px] font-bold">Net Cash = Revenue ('+revenue.toLocaleString()+') - Expenses ('+totalExp.toLocaleString()+') + Receivable ('+rec.toLocaleString()+') - Payable ('+pay.toLocaleString()+') = '+cash.toLocaleString()+' SSP</p><p class="text-[12px]">Receivable Balance: '+recBal.toLocaleString()+' SSP | Payable Balance: '+payBal.toLocaleString()+' SSP</p>'; }
+  document.getElementById('repContent').innerHTML=html; renderDailyBars();
+}
+function printReport(){ if(!lastReport){ showModal('Generate First','First choose dates and click Generate Report'); return; } if(!isAdmin()){ showModal('Access Denied','PDF Export is Admin only.'); return; } var w=window.open('','_blank'); if(!w){ showModal('Popup Blocked','Allow popups, or open link in Chrome'); return; } w.document.write('<html><head><title>The Grace Pharmacy - Report</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#222} table{width:100%;border-collapse:collapse;margin-top:10px} th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:12px} th{background:#0A5C36;color:#fff} .header{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0A5C36;padding-bottom:10px} .header img{width:65px;height:65px;object-fit:contain} .footer{margin-top:30px;display:flex;justify-content:space-between;border-top:1px solid #ddd;padding-top:10px;font-size:12px}</style></head><body><div class="header"><img src="logo.png"><div><h1 style="margin:0;color:#0A5C36">THE GRACE PHARMACY</h1><p style="margin:0;font-size:12px">Juba, South Sudan - Official Report</p><p style="margin:0;font-size:12px">'+document.getElementById('rPeriod').textContent+' | Rate: 1$ = '+rate.toLocaleString()+' SSP</p></div></div><h2>'+document.getElementById('rTitle').textContent+'</h2>'+document.getElementById('repCards').innerHTML+document.getElementById('repContent').innerHTML+'<div class="footer"><span>Prepared By: ______________</span><span>Accountant: ______________</span><span>Manager: ______________</span></div><script>window.onload=function(){ setTimeout(function(){ window.print(); },600); }<\/script></body></html>'); w.document.close(); }
+function exportReportExcel(){ if(!lastReport) return showModal('Generate First','Generate report first'); if(!isAdmin()) return showModal('Access Denied','Excel Export is Admin only.'); var ws=XLSX.utils.json_to_sheet([{Period:lastReport.f+' to '+lastReport.t,Revenue:lastReport.revenue,COGS:lastReport.cogs,Gross:lastReport.gross,Expenses:lastReport.totalExp,Net_Profit:lastReport.net,Net_Cash:lastReport.cash,Stock_Value:lastReport.stockBuy}]); var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Report'); XLSX.writeFile(wb,'Grace_Report_'+lastReport.f+'_to_'+lastReport.t+'.xlsx'); }
+function updateAlerts(){ var active=meds.filter(function(m){return !m.deleted;}); var expiring=active.filter(function(m){ var d=getExpiryStatus(m.expiry).days; return d>=0&&d<=60; }).length, expired=active.filter(function(m){ return getExpiryStatus(m.expiry).days<0; }).length, low=active.filter(function(m){ return m.qty<=5||getStockDaysLeft(m)<=60; }).length; var set=function(id,t){ var el=document.getElementById(id); if(el) el.textContent=t; }; set('alertExpiring',expiring); set('alertExpired',expired); set('alertLowStock',low); set('alertTotalStock', isAdmin() ? active.reduce(function(a,b){ return a+b.buy*b.qty; },0).toLocaleString()+' SSP' : '***'); }
+function renderDailyBars(){ var box=document.getElementById('dailyBars'); if(!box) return; var now=new Date(); var daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(); var max=1; var rows=[]; for(var d=1; d<=daysInMonth; d++){ var ds=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'); var tot=sales.filter(function(s){ return s.date===ds && (isAdmin() || s.jubaShift===userShift()); }).reduce(function(a,b){ return a+b.total; },0); if(tot>max) max=tot; rows.push({d:d,tot:tot}); } box.innerHTML=rows.filter(function(r){ return r.tot>0; }).map(function(r){ return '<div class="flex items-center gap-2 text-[11px] py-1"><span class="w-8">Day '+r.d+'</span><div class="h-4 bg-[#0A5C36] rounded" style="width:'+Math.round(r.tot/max*100)+'%"></div><span class="font-bold">'+r.tot.toLocaleString()+' SSP</span></div>'; }).join('')||'<p class="text-gray-400 text-[12px]">No sales this month yet</p>'; }
+
+/* ================= EXPENSES ================= */
+function renderExpenses(){ var tbody=document.getElementById('expTable'); var badge=document.getElementById('expTotalBadge'); if(!tbody) return; var sorted=expenses.filter(function(e){return !e.deleted;}).slice().sort(function(a,b){ return new Date(b.date)-new Date(a.date); }); if(!isAdmin()) sorted=sorted.filter(function(e){ return e.shift===userShift(); }); if(badge) badge.textContent=sorted.length+' Expenses - Total '+sorted.reduce(function(a,b){ return a+b.amount; },0).toLocaleString()+' SSP'; if(!sorted.length){ tbody.innerHTML='<tr><td colspan="6" class="p-6 text-center text-gray-400 text-[11px]">No expenses found</td></tr>'; return; } tbody.innerHTML=sorted.map(function(e){ return '<tr class="border-b hover:bg-gray-50"><td class="p-2.5 font-bold text-[11px]">'+e.date+'</td><td class="p-2.5"><span class="font-bold">'+esc(e.title)+'</span><br><span class="text-[10px] text-gray-400">'+esc(e.category||'General')+'</span></td><td class="p-2.5 text-red-600 font-bold">'+e.amount.toLocaleString()+' SSP</td><td class="p-2.5"><span class="badge '+(e.shift==='Morning'?'bg-yellow-100 text-yellow-800':'bg-purple-100 text-purple-800')+'">'+(e.shift||'-')+'</span></td><td class="p-2.5">'+esc(e.by||'-')+'</td><td class="p-2.5">'+(isAdmin() ? '<button onclick="deleteExpense(\''+e.id+'\')" class="text-red-500 text-[11px]">Delete</button>' : '')+'</td></tr>'; }).join(''); }
+function addExpense(){ if(!currentUser){ showModal('Login Required','Please login first'); return; } var title=document.getElementById('expTitle').value.trim(), amount=parseFloat(document.getElementById('expAmount').value||0), date=document.getElementById('expDate').value||todayStr(), cat=document.getElementById('expCat').value; if(!title||!amount||amount<=0){ showModal('Error','Title and amount are required and must be > 0'); return; } var rec=withStamp({id:safeId(),title:cleanStr(title,100),amount:amount,category:cat,date:date,shift:getCurrentShiftByTime(),by:userName(),time:nowISO()}); expenses.unshift(rec); save('gp_expenses',expenses); cloudSet('expenses', rec.id, rec); document.getElementById('expTitle').value=''; document.getElementById('expAmount').value=''; renderExpenses(); updateAlerts(); }
+function deleteExpense(id){ if(!isAdmin()){ showModal('Access Denied','Only Admin can delete expenses'); return; } var ex=expenses.find(function(e){ return e.id===id; }); if(ex && ex.paymentId){ showModal('Blocked','This expense is linked to a debt payment.'); return; } showModal('Delete Expense','Delete this expense?', true, function(){ var t=expenses.find(function(e){return e.id===id;}); if(t){ t.deleted=true; t.updatedAt=Date.now(); } save('gp_expenses',expenses); cloudDelete('expenses', id); renderExpenses(); updateAlerts(); }); }
+
+/* ================= DEBTS ================= */
+function renderDebts(){ var recT=document.getElementById('debtReceivableTable'), payT=document.getElementById('debtPayableTable'); if(!recT) return; var active=debts.filter(function(d){return !d.deleted;}); var rec=active.filter(function(d){ return d.type==='receivable'; }), pay=active.filter(function(d){ return d.type==='payable'; }); var row=function(d){ return '<tr class="border-b"><td class="p-2"><span class="font-bold">'+esc(d.party)+'</span><br><span class="text-[10px] text-gray-400">'+d.date+' - '+esc(d.note||'')+'</span></td><td class="p-2 text-center">'+Number(d.amount).toLocaleString()+'</td><td class="p-2 text-center">'+Number(d.paid||0).toLocaleString()+'</td><td class="p-2 text-center font-bold">'+(Number(d.amount)-Number(d.paid||0)).toLocaleString()+'</td><td class="p-2 text-center"><button onclick="openPayDebt(\''+d.id+'\')" class="bg-[#0A5C36] text-white px-2 py-1 rounded-full text-[10px]">Pay</button> '+(isAdmin() ? '<button onclick="deleteDebt(\''+d.id+'\')" class="text-red-500 text-[10px] ml-1">Delete</button>' : '')+'</td></tr>'; }; recT.innerHTML=rec.map(row).join('')||'<tr><td colspan=5 class="p-4 text-center text-gray-400">No receivable</td></tr>'; payT.innerHTML=pay.map(row).join('')||'<tr><td colspan=5 class="p-4 text-center text-gray-400">No payable</td></tr>'; var recBal=rec.reduce(function(a,d){ return a+Number(d.amount)-Number(d.paid||0); },0), payBal=pay.reduce(function(a,d){ return a+Number(d.amount)-Number(d.paid||0); },0); document.getElementById('receivableTotal').textContent=recBal.toLocaleString()+' SSP'; document.getElementById('payableTotal').textContent=payBal.toLocaleString()+' SSP'; document.getElementById('debtReceivableBadge').textContent='Receivable: '+recBal.toLocaleString()+' SSP'; document.getElementById('debtPayableBadge').textContent='Payable: '+payBal.toLocaleString()+' SSP'; }
+function addDebt(){ if(!currentUser){ showModal('Login Required','Please login first'); return; } var type=document.getElementById('debtType').value, party=document.getElementById('debtParty').value.trim(), amount=parseFloat(document.getElementById('debtAmount').value||0), paid=parseFloat(document.getElementById('debtPaid').value||0), date=document.getElementById('debtDate').value||todayStr(), phone=document.getElementById('debtPhone').value, note=document.getElementById('debtNote').value; if(!party||!amount||amount<=0){ showModal('Error','Name and amount are required and must be > 0'); return; } if(paid<0||paid>amount){ showModal('Error','Paid cannot exceed total'); return; } var rec=withStamp({id:safeId(),type:type,party:cleanStr(party,100),amount:amount,paid:paid,phone:cleanStr(phone,30),note:cleanStr(note,200),date:date,by:userName(),time:nowISO()}); debts.unshift(rec); save('gp_debts',debts); cloudSet('debts', rec.id, rec); ['debtParty','debtAmount','debtPaid','debtPhone','debtNote'].forEach(function(id){ document.getElementById(id).value=''; }); document.getElementById('debtPaid').value='0'; renderDebts(); }
+function deleteDebt(id){ if(!isAdmin()){ showModal('Access Denied','Only Admin can delete debts'); return; } showModal('Delete Debt','Delete this debt?', true, function(){ var t=debts.find(function(d){return d.id===id;}); if(t){ t.deleted=true; t.updatedAt=Date.now(); } save('gp_debts',debts); cloudDelete('debts', id); renderDebts(); }); }
+function openPayDebt(id){ var d=debts.find(function(x){ return x.id===id; }); if(!d) return; payingDebtId=id; document.getElementById('payDebtName').textContent=d.party+' - '+d.type; document.getElementById('payDebtBalance').textContent=(Number(d.amount)-Number(d.paid||0)).toLocaleString()+' SSP'; document.getElementById('payDebtAmount').value=''; document.getElementById('payDebtPayDate').value=todayStr(); document.getElementById('payDebtNote').value=''; document.getElementById('payDebtModal').classList.remove('hidden'); }
+function closePayDebt(){ document.getElementById('payDebtModal').classList.add('hidden'); payingDebtId=null; }
+function savePayDebt(){ if(!currentUser){ showModal('Login Required','Please login first'); return; } if(!payingDebtId) return; var d=debts.find(function(x){ return x.id===payingDebtId; }); if(!d) return; var amt=parseFloat(document.getElementById('payDebtAmount').value||0); var date=document.getElementById('payDebtPayDate').value||todayStr(); var note=document.getElementById('payDebtNote').value; if(!amt||amt<=0){ showModal('Error','Enter payment amount'); return; } var bal=Number(d.amount)-Number(d.paid||0); if(amt>bal){ showModal('Error','Amount exceeds balance '+bal.toLocaleString()); return; } var paymentId=safeId(); d.paid=Number(d.paid||0)+amt; d.updatedAt=Date.now(); save('gp_debts',debts); cloudSet('debts', d.id, d); var payment=withStamp({id:paymentId,debtId:d.id,party:d.party,type:d.type,paidAmount:amt,date:date,note:cleanStr(note,200),by:userName(),time:nowISO()}); debtPayments.unshift(payment); save('gp_debt_payments',debtPayments); cloudSet('debtPayments', paymentId, payment); if(d.type==='payable'){ var expRec=withStamp({id:safeId(),paymentId:paymentId,title:'Payable Payment - '+d.party,amount:amt,category:'Supplier Payment',date:date,shift:getCurrentShiftByTime(),by:userName(),time:nowISO()}); expenses.unshift(expRec); save('gp_expenses',expenses); cloudSet('expenses', expRec.id, expRec); } closePayDebt(); renderDebts(); renderExpenses(); updateAlerts(); showModal('Payment Saved','Payment of '+amt.toLocaleString()+' SSP saved'); }
+
+/* ================= SHIFTS ================= */
+function loadShiftReports(){ var today=todayStr(); var mSales=sales.filter(function(s){ return s.jubaShift==='Morning'&&s.date===today; }), eSales=sales.filter(function(s){ return s.jubaShift==='Evening'&&s.date===today; }); var set=function(id,v){ var el=document.getElementById(id); if(el) el.textContent=v; }; set('morningSales',mSales.reduce(function(s,x){ return s+x.total; },0).toLocaleString()+' SSP'); set('morningTrans',mSales.length); set('morningProfit', isAdmin() ? (mSales.reduce(function(s,x){ return s+(x.profit||0); },0)-expenses.filter(function(e){ return !e.deleted && e.date===today&&e.shift==='Morning'; }).reduce(function(a,b){ return a+b.amount; },0)).toLocaleString()+' SSP Net' : '***'); set('eveningSales',eSales.reduce(function(s,x){ return s+x.total; },0).toLocaleString()+' SSP'); set('eveningTrans',eSales.length); set('eveningProfit', isAdmin() ? (eSales.reduce(function(s,x){ return s+(x.profit||0); },0)-expenses.filter(function(e){ return !e.deleted && e.date===today&&e.shift==='Evening'; }).reduce(function(a,b){ return a+b.amount; },0)).toLocaleString()+' SSP Net' : '***'); var mCard=document.getElementById('morningShiftCard'), eCard=document.getElementById('eveningShiftCard'); if(mCard && !document.getElementById('btnCloseMorning')){ var b=document.createElement('button'); b.id='btnCloseMorning'; b.textContent='Close Morning Shift'; b.className='btn w-full mt-3 py-2.5 text-[11px]'; b.onclick=function(){ closeCurrentShiftWithReport('Morning'); }; mCard.appendChild(b); } if(eCard && !document.getElementById('btnCloseEvening')){ var b2=document.createElement('button'); b2.id='btnCloseEvening'; b2.textContent='Close Evening Shift'; b2.className='btn w-full mt-3 py-2.5 text-[11px] bg-[#5B21B6]'; b2.onclick=function(){ closeCurrentShiftWithReport('Evening'); }; eCard.appendChild(b2); } var tbody=document.getElementById('shiftReportsTable'); if(!tbody) return; var fr=shiftReports; if(!isAdmin()) fr=shiftReports.filter(function(r){ return r.shift===userShift(); }); tbody.innerHTML=!fr.length?'<tr><td colspan="8" class="p-4 text-center text-gray-400 text-[11px]">No closed reports yet</td></tr>':fr.slice(0,50).map(function(r){ return '<tr class="border-b"><td class="p-1.5">'+new Date(r.closedAt).toLocaleDateString()+'</td><td class="p-1.5"><span class="badge '+(r.shift==='Morning'?'bg-yellow-100 text-yellow-800':'bg-purple-100 text-purple-800')+'">'+r.shift+'</span></td><td class="p-1.5">'+esc(r.closedBy)+'</td><td class="p-1.5 font-bold">'+r.totalSales.toLocaleString()+' SSP</td><td class="p-1.5 text-green-600 font-bold">'+(isAdmin() ? r.totalProfit.toLocaleString() : '***')+'</td><td class="p-1.5">'+r.transactions+'</td><td class="p-1.5 text-red-600">'+(r.totalExpenses||0).toLocaleString()+'</td><td class="p-1.5 font-bold bg-gray-50">'+(r.netCash||0).toLocaleString()+' SSP</td></tr>'; }).join(''); }
+function closeCurrentShiftWithReport(reqShift){ if(!currentUser){ showModal('Login Required','Please login first'); return; } var curr=reqShift||getCurrentShiftByTime(); var today=todayStr(); var sSales=sales.filter(function(s){ return s.jubaShift===curr&&s.date===today; }); var totalSales=sSales.reduce(function(a,b){ return a+b.total; },0), totalExp=expenses.filter(function(e){ return !e.deleted && e.date===today&&e.shift===curr; }).reduce(function(a,b){ return a+b.amount; },0), totalProfit=sSales.reduce(function(a,b){ return a+(b.profit||0); },0); var recC=debtPayments.filter(function(p){ return p.date===today&&p.type==='receivable'; }).reduce(function(a,b){ return a+b.paidAmount; },0), payP=debtPayments.filter(function(p){ return p.date===today&&p.type==='payable'; }).reduce(function(a,b){ return a+b.paidAmount; },0); var netCash=totalSales-totalExp+recC-payP, netProfit=totalProfit-totalExp; showModal('Close '+curr+' Shift - '+today,'<div class="space-y-3"><div class="p-3 bg-gray-50 border rounded-xl text-center"><p class="font-bold">'+curr+' Shift - '+today+'</p><p class="text-[11px]">Cashier: '+esc(userName())+' | Rate: '+rate.toLocaleString()+' SSP</p></div><div class="grid grid-cols-2 gap-2 text-[11px]"><div class="bg-white p-2.5 rounded-xl border text-center"><p>Total Sales</p><p class="font-bold text-[14px]">'+totalSales.toLocaleString()+' SSP</p></div><div class="bg-white p-2.5 rounded-xl border text-center"><p>Expenses</p><p class="font-bold text-[14px] text-red-600">'+totalExp.toLocaleString()+' SSP</p></div><div class="bg-white p-2.5 rounded-xl border text-center"><p>Gross Profit</p><p class="font-bold">'+(isAdmin() ? totalProfit.toLocaleString()+' SSP' : '***')+'</p></div><div class="bg-[#0A5C36] p-2.5 rounded-xl text-white text-center"><p>Net Cash Handover</p><p class="font-bold text-[16px] text-[#C8A951]">'+netCash.toLocaleString()+' SSP</p><p class="text-[9px]">Net Profit '+(isAdmin() ? netProfit.toLocaleString() : '***')+'</p></div></div></div>',true,function(){ var report=withStamp({id:safeId(),date:today,shift:curr,totalSales:totalSales,totalProfit:totalProfit,totalExpenses:totalExp,transactions:sSales.length,recCollected:recC,payPaid:payP,netCash:netCash,closedBy:userName(),closedAt:nowISO(),rate:rate,status:'Closed',time:nowISO()}); shiftReports.unshift(report); save('gp_shift_reports',shiftReports.slice(0,200)); cloudSet('shiftReports', report.id, report); loadShiftReports(); updateAlerts(); showModal('Shift Closed',curr+' Shift Closed Successfully<br>Cash Handover: '+netCash.toLocaleString()+' SSP'+(isAdmin() ? '<br>Net Profit: '+netProfit.toLocaleString()+' SSP' : '')); }); }
+
+/* ================= PURCHASES ================= */
+var soRows=[];
+function soAddRow(){ soRows.push({item:'',qty:1,cost:0,sell:0,expiry:''}); renderSO(); }
+function renderSO(){ var tb=document.getElementById('soTableBody'); if(!tb) return; tb.innerHTML=soRows.map(function(r,i){ return '<tr class="border-b"><td class="p-1.5"><input value="'+esc(r.item)+'" oninput="soRows['+i+'].item=this.value" class="inp py-1 text-[11px]" placeholder="Item name"></td><td class="p-1.5"><input type="number" min="0" value="'+r.qty+'" oninput="soRows['+i+'].qty=parseFloat(this.value||0);renderSO()" class="inp py-1 text-[11px] w-[70px]"></td><td class="p-1.5"><input type="number" step="0.01" min="0" value="'+r.cost+'" oninput="soRows['+i+'].cost=parseFloat(this.value||0);renderSO()" class="inp py-1 text-[11px] w-[80px]"></td><td class="p-1.5"><input type="number" step="0.01" min="0" value="'+r.sell+'" oninput="soRows['+i+'].sell=parseFloat(this.value||0);renderSO()" class="inp py-1 text-[11px] w-[80px]"></td><td class="p-1.5 font-bold">'+(r.qty*r.cost).toFixed(2)+'</td><td class="p-1.5"><input type="date" value="'+r.expiry+'" oninput="soRows['+i+'].expiry=this.value" class="inp py-1 text-[11px]"></td><td class="p-1.5"><button onclick="soRows.splice('+i+',1);renderSO()" class="text-red-500 text-[11px]">Remove</button></td></tr>'; }).join(''); var tot=soRows.reduce(function(a,r){ return a+r.qty*r.cost; },0); document.getElementById('soTotalUSD').textContent='USD '+tot.toFixed(2); document.getElementById('soTotalSSP').textContent=(tot*rate).toLocaleString()+' SSP'; }
+function clearSalesOrder(){ soRows=[]; renderSO(); }
+function saveSalesOrder(){ if(!soRows.length) return showModal('Error','Add at least one row'); for(var i=0;i<soRows.length;i++){ var r=soRows[i]; if(!r.item) continue; if(!r.sell || r.sell<=0){ showModal('Error','Enter Sell $ for '+esc(r.item)); return; } if(r.qty<0||r.cost<0){ showModal('Error','Qty and Cost cannot be negative'); return; } var ex=meds.find(function(m){ return !m.deleted && m.name.toLowerCase()===r.item.toLowerCase(); }); if(ex){ ex.qty+=r.qty; ex.cost=r.cost; ex.buy=Math.round(r.cost*rate); ex.salesPrice=r.sell; ex.sell=Math.round(r.sell*rate); if(r.expiry) ex.expiry=r.expiry; ex.updatedAt=Date.now(); cloudSet('meds', ex.id, ex); } else { var m=withStamp({id:safeId(),name:cleanStr(r.item,100),salesPrice:r.sell,cost:r.cost,buy:Math.round(r.cost*rate),sell:Math.round(r.sell*rate),qty:r.qty,forecasted:r.qty,unit:'Units',expiry:r.expiry||'2027-12-31',internal:'',resp:'Administrator',fav:'Normal',date:nowISO(),rateAtAdd:rate}); meds.unshift(m); cloudSet('meds', m.id, m); } } save('gp_meds',meds); soRows=[]; renderSO(); renderStock(); searchMeds(''); updateAlerts(); showModal('Saved','Purchase saved to stock'); }
+
+/* ================= INIT ================= */
+if(currentUser){ document.getElementById('login').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); document.getElementById('userBadge').textContent=currentUser.username+' - '+currentUser.shift; }
+setInterval(function(){ var el=document.getElementById('liveTime'); if(el) el.textContent=formatJubaTime(); },1000);
+setInterval(function(){ if(navigator.onLine) flushQueue(); }, 30000);
+updateRateUI(); renderExpenses(); renderDebts(); loadShiftReports(); updateAlerts();
+soAddRow();
+setSyncUI(navigator.onLine ? 'online' : 'offline');
+initFirebase();
+// Register Service Worker for Offline App - PWA
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').then(function(){
+    console.log('SW registered');
+  }).catch(function(e){
+    console.log('SW failed', e);
+  });
 }
 </script>
-  <!-- V18.2.1 - Returns Addon - Side File -->
-<script type="module" src="today-returns.js"></script>
 </body>
 </html>
-
