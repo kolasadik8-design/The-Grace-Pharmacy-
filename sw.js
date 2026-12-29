@@ -1,7 +1,6 @@
 // The Grace Pharmacy - Service Worker - v2
-const CACHE_NAME = 'grace-pharmacy-v6';
+const CACHE_NAME = 'grace-pharmacy-v7';
 const FILES_TO_CACHE = ['./','./index.html','./returns.html','./manifest.json','./logo.png'];
-
 self.addEventListener('install', function(event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
