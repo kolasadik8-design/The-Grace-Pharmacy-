@@ -17,12 +17,13 @@ body{background:#F8FAF9;font-family:Inter,system-ui,sans-serif}
 <div class="max-w-[900px] mx-auto p-3">
 <div class="flex justify-between items-center flex-wrap gap-2">
 <div><h1 class="font-bold text-[#0A5C36] text-[18px]">Returns</h1><p class="text-[11px] text-gray-500">Return items to stock - Same data as main system</p></div>
-<div class="flex gap-1.5"><a href="index.html" class="border px-3 py-2 rounded-full text-[12px] bg-white">Back to POS</a><button onclick="syncReturns()" class="btn text-[11px]">Sync Now</button></div>
+<div class="flex gap-1.5"><a href="index.html" class="border px-3 py-2 rounded-full text-[12px] bg-white">Back to POS</a><button onclick="syncReturns()" class="btn text-[11px]">Sync Now</button><span id="syncBadge" class="badge bg-gray-100 text-[10px]">Offline - Local</span></div>
 </div>
 
 <div class="card p-3 mt-3">
-<h3 class="font-bold text-[13px] text-[#0A5C36]">1. Search Sale</h3>
+<div class="flex justify-between items-center flex-wrap gap-2"><h3 class="font-bold text-[13px] text-[#0A5C36]">1. Search Sale</h3><div class="flex gap-1.5 items-center flex-wrap"><label class="text-[11px] font-bold">From</label><input id="saleFrom" type="date" class="inp w-auto text-[11px] py-1.5"><label class="text-[11px] font-bold">To</label><input id="saleTo" type="date" class="inp w-auto text-[11px] py-1.5"><button onclick="setQuickRange('today')" class="border px-2 py-1 rounded-full text-[10px]">Today</button><button onclick="setQuickRange('week')" class="border px-2 py-1 rounded-full text-[10px]">Last 7 Days</button><button onclick="setQuickRange('all')" class="border px-2 py-1 rounded-full text-[10px]">All</button></div></div>
 <input id="searchSale" oninput="renderSales(this.value)" placeholder="Search by medicine name or cashier..." class="inp mt-2">
+<p id="salesCount" class="text-[10px] text-gray-400 mt-1"></p>
 <div id="salesList" class="mt-2 space-y-2 max-h-[35vh] overflow-auto"></div>
 </div>
 
@@ -31,56 +32,91 @@ body{background:#F8FAF9;font-family:Inter,system-ui,sans-serif}
 <p id="selectedSaleInfo" class="text-[11px] text-gray-500 mt-1"></p>
 <div id="returnItems" class="mt-2 space-y-2"></div>
 <div class="grid md:grid-cols-2 gap-2 mt-3">
-<input id="returnReason" placeholder="Reason * - Example: Expired / Wrong item / Customer changed mind" class="inp">
+<select id="returnReason" class="inp"><option value="">Select Reason *</option><option>Wrong item</option><option>Expired</option><option>Customer changed mind</option><option>Damaged</option><option>Overcharged</option><option>Other</option></select>
 <input id="returnNote" placeholder="Note - optional" class="inp">
 </div>
 <button onclick="saveReturn()" class="btn w-full mt-3 py-3">Confirm Return</button>
 </div>
 
 <div class="card p-3 mt-3">
-<div class="flex justify-between"><h3 class="font-bold text-[13px] text-[#0A5C36]">Returns History</h3><span id="retTotal" class="badge bg-gray-100">0 returns</span></div>
+<div class="flex justify-between flex-wrap gap-2"><h3 class="font-bold text-[13px] text-[#0A5C36]">Returns History</h3><div class="flex gap-1.5 items-center"><span id="retTotal" class="badge bg-gray-100">0 returns</span><input id="retFrom" type="date" class="inp w-auto text-[11px] py-1"><input id="retTo" type="date" class="inp w-auto text-[11px] py-1"><button onclick="renderReturns()" class="border px-2 py-1 rounded-full text-[10px]">Filter</button></div></div>
 <div class="overflow-x-auto mt-2"><table class="w-full text-[11px]"><thead class="bg-[#0A5C36] text-white"><tr><th class="p-2 text-left">Date</th><th class="p-2 text-left">Item</th><th>Qty</th><th>Amount</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody id="returnsTable"></tbody></table></div>
 </div>
 </div>
 
 <script>
 function load(k,f){ try{ var v=JSON.parse(localStorage.getItem(k)||'null'); return v===null?f:v; }catch(e){ return f; } }
-function save(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
 function esc(s){ var d=document.createElement('div'); d.textContent=String(s||''); return d.innerHTML; }
 function safeId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6).toUpperCase(); }
 function todayStr(){ try{ return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Juba',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()); }catch(e){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } }
+function fmtLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function normDate(d){
+  if(!d) return '';
+  d = String(d).trim().slice(0,10);
+  if(d.indexOf('/') !== -1){
+    var p = d.split('/');
+    if(p.length===3) return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
+  }
+  return d;
+}
 
-var meds = load('gp_meds', []);
+var meds = load('gp_meds', []).filter(function(m){ return !m.deleted; });
 var sales = load('gp_sales', []);
-var returns = load('gp_returns', []);
+var returns = load('gp_returns', []).filter(function(r){ return !r.deleted; });
 var currentUser = load('gp_user', null);
 var selectedSale = null;
 var returnQtys = {};
+var groupedReturnItems = [];
 
 function isAdmin(){ return !!(currentUser && currentUser.shift==='Admin'); }
 function userName(){ return currentUser ? currentUser.username : 'system'; }
 
+function setQuickRange(mode){
+  var today = new Date(); var f = new Date(); var t = new Date();
+  if(mode==='today'){ f=today; t=today; }
+  if(mode==='week'){ f=new Date(today); f.setDate(today.getDate()-6); t=today; }
+  if(mode==='all'){ f=new Date('2026-12-01'); t=today; }
+  document.getElementById('saleFrom').value = fmtLocal(f);
+  document.getElementById('saleTo').value = fmtLocal(t);
+  document.getElementById('retFrom').value = fmtLocal(f);
+  document.getElementById('retTo').value = fmtLocal(t);
+  renderSales(document.getElementById('searchSale').value); renderReturns();
+}
+
 function renderSales(term){
   term=(term||'').toLowerCase();
-  var list = sales.slice(0,50).filter(function(s){
+  var from = normDate(document.getElementById('saleFrom').value || '2026-12-01');
+  var to = normDate(document.getElementById('saleTo').value || todayStr());
+  var list = sales.filter(function(s){
+    var sd = normDate(s.date);
+    if(sd < from || sd > to) return false;
     if(!term) return true;
     return (s.by||'').toLowerCase().includes(term) || (s.items||[]).some(function(it){ return (it.name||'').toLowerCase().includes(term); });
-  });
-  document.getElementById('salesList').innerHTML = !list.length ? '<p class="p-3 text-center text-gray-400 text-[12px]">No sales found</p>' : list.map(function(s){
-    return '<div class="p-2 border rounded-lg flex justify-between items-center"><div><p class="font-bold text-[12px]">'+s.date+' - '+esc(s.by)+' - '+s.shift+'</p><p class="text-[11px] text-gray-500">'+(s.items||[]).map(function(it){ return it.name+' x'+it.qty; }).join(' | ')+'</p><p class="text-[11px] font-bold">'+s.total.toLocaleString()+' SSP</p></div><button onclick="selectSale(\''+s.id+'\')" class="btn text-[11px] py-1.5">Select</button></div>';
+  }).slice().sort(function(a,b){ return normDate(b.date) < normDate(a.date) ? -1 : 1; });
+  document.getElementById('salesCount').textContent = 'Showing '+list.length+' sales from '+from+' to '+to+' - Total in this phone: '+sales.length;
+  document.getElementById('salesList').innerHTML = !list.length ? '<p class="p-3 text-center text-gray-400 text-[12px]">No sales found in this date range. Change From / To dates or click All.</p>' : list.slice(0,100).map(function(s){
+    return '<div class="p-2 border rounded-lg flex justify-between items-center"><div><p class="font-bold text-[12px]">'+s.date+' - '+esc(s.by)+' - '+(s.jubaShift||s.shift||'')+'</p><p class="text-[11px] text-gray-500">'+(s.items||[]).map(function(it){ return it.name+' x'+it.qty; }).join(' | ')+'</p><p class="text-[11px] font-bold">'+(s.total||0).toLocaleString()+' SSP</p></div><button onclick="selectSale(\''+s.id+'\')" class="btn text-[11px] py-1.5">Select</button></div>';
   }).join('');
 }
 
 function selectSale(id){
   selectedSale = sales.find(function(s){ return s.id===id; });
   if(!selectedSale) return;
+  // FIX 3: Group duplicate medicines in same sale into one row
+  var grouped = {};
+  (selectedSale.items||[]).forEach(function(it){
+    if(!grouped[it.id]) grouped[it.id] = { id: it.id, name: it.name, sell: it.sell, buy: it.buy, qty: 0 };
+    grouped[it.id].qty += Number(it.qty||0);
+  });
+  groupedReturnItems = Object.values(grouped);
   returnQtys = {};
-  (selectedSale.items||[]).forEach(function(it){ returnQtys[it.id]=0; });
+  groupedReturnItems.forEach(function(it){ returnQtys[it.id]=0; });
   document.getElementById('returnForm').classList.remove('hidden');
-  document.getElementById('selectedSaleInfo').textContent = 'Sale: '+selectedSale.date+' - By '+selectedSale.by+' - Total '+selectedSale.total.toLocaleString()+' SSP';
-  document.getElementById('returnItems').innerHTML = (selectedSale.items||[]).map(function(it){
-    var already = returns.filter(function(r){ return r.saleId===selectedSale.id && r.medId===it.id; }).reduce(function(a,r){ return a+r.qty; },0);
-    var max = it.qty - already;
+  document.getElementById('selectedSaleInfo').textContent = 'Sale: '+selectedSale.date+' - By '+selectedSale.by+' - Total '+(selectedSale.total||0).toLocaleString()+' SSP';
+  document.getElementById('returnItems').innerHTML = groupedReturnItems.map(function(it){
+    var already = returns.filter(function(r){ return r.saleId===selectedSale.id && r.medId===it.id; }).reduce(function(a,r){ return a+Number(r.qty||0); },0);
+    var max = Number(it.qty||0) - already;
     return '<div class="flex justify-between items-center p-2 bg-gray-50 border rounded-lg text-[12px]"><div><p class="font-bold">'+esc(it.name)+'</p><p class="text-[10px] text-gray-500">Sold: '+it.qty+' | Already returned: '+already+' | Can return: '+Math.max(0,max)+'</p></div><div class="flex items-center gap-1"><button onclick="changeQty(\''+it.id+'\',-1,'+max+')" class="border px-2 py-1 rounded">-</button><input id="rq-'+it.id+'" type="number" min="0" max="'+max+'" value="0" onchange="setQty(\''+it.id+'\',this.value,'+max+')" class="w-[50px] text-center border rounded py-1 font-bold"><button onclick="changeQty(\''+it.id+'\',1,'+max+')" class="border px-2 py-1 rounded">+</button></div></div>';
   }).join('');
   window.scrollTo({top: document.getElementById('returnForm').offsetTop, behavior:'smooth'});
@@ -92,14 +128,14 @@ function saveReturn(){
   if(!currentUser){ alert('Please login first in main system'); return; }
   if(!selectedSale){ alert('Select a sale first'); return; }
   var reason = document.getElementById('returnReason').value.trim();
-  if(!reason){ alert('Reason is required'); return; }
+  if(!reason){ alert('Reason is required - Please select a reason'); return; }
   var note = document.getElementById('returnNote').value.trim();
-  var itemsToReturn = (selectedSale.items||[]).filter(function(it){ return (returnQtys[it.id]||0) > 0; });
+  var itemsToReturn = groupedReturnItems.filter(function(it){ return (returnQtys[it.id]||0) > 0; });
   if(!itemsToReturn.length){ alert('Select at least 1 item to return'); return; }
   var totalReturn = 0;
   itemsToReturn.forEach(function(it){
     var q = returnQtys[it.id];
-    var amount = q * it.sell;
+    var amount = q * Number(it.sell||0);
     totalReturn += amount;
     var med = meds.find(function(m){ return m.id===it.id; });
     if(med){ med.qty = (med.qty||0) + q; med.updatedAt = Date.now(); }
@@ -113,26 +149,39 @@ function saveReturn(){
   alert('Return saved: '+totalReturn.toLocaleString()+' SSP - Stock restored');
   document.getElementById('returnForm').classList.add('hidden');
   document.getElementById('returnReason').value=''; document.getElementById('returnNote').value='';
-  selectedSale=null; renderReturns(); renderSales('');
+  selectedSale=null; groupedReturnItems=[]; renderReturns(); renderSales('');
 }
 
 function renderReturns(){
-  var list = returns.slice(0,100);
-  document.getElementById('retTotal').textContent = list.length+' returns - Total '+list.reduce(function(a,r){ return a+r.amount; },0).toLocaleString()+' SSP';
-  document.getElementById('returnsTable').innerHTML = !list.length ? '<tr><td colspan="7" class="p-4 text-center text-gray-400">No returns yet</td></tr>' : list.map(function(r){
-    return '<tr class="border-b"><td class="p-2">'+r.date+'</td><td class="p-2 font-bold">'+esc(r.medName)+'</td><td class="p-2 text-center">'+r.qty+'</td><td class="p-2 text-center">'+r.amount.toLocaleString()+'</td><td class="p-2">'+esc(r.reason)+'</td><td class="p-2">'+esc(r.by)+'</td><td class="p-2">'+(isAdmin() ? '<button onclick="deleteReturn(\''+r.id+'\')" class="text-red-500">Delete</button>' : '')+'</td></tr>';
+  var from = normDate(document.getElementById('retFrom').value || '2026-12-01');
+  var to = normDate(document.getElementById('retTo').value || todayStr());
+  var list = returns.filter(function(r){
+    var rd = normDate(r.date);
+    return rd >= from && rd <= to;
+  }).slice().sort(function(a,b){ return normDate(b.date) < normDate(a.date) ? -1 : 1; });
+  document.getElementById('retTotal').textContent = list.length+' returns - Total '+list.reduce(function(a,r){ return a+Number(r.amount||0); },0).toLocaleString()+' SSP';
+  document.getElementById('returnsTable').innerHTML = !list.length ? '<tr><td colspan="7" class="p-4 text-center text-gray-400">No returns in this date range</td></tr>' : list.slice(0,100).map(function(r){
+    return '<tr class="border-b"><td class="p-2">'+r.date+'</td><td class="p-2 font-bold">'+esc(r.medName)+'</td><td class="p-2 text-center">'+r.qty+'</td><td class="p-2 text-center">'+Number(r.amount||0).toLocaleString()+'</td><td class="p-2">'+esc(r.reason)+'</td><td class="p-2">'+esc(r.by)+'</td><td class="p-2">'+(isAdmin() ? '<button onclick="deleteReturn(\''+r.id+'\')" class="text-red-500">Delete</button>' : '')+'</td></tr>';
   }).join('');
 }
-function deleteReturn(id){
+async function deleteReturn(id){
   if(!isAdmin()){ alert('Only Admin can delete returns'); return; }
   if(!confirm('Delete this return? Stock will be deducted again.')) return;
   var r = returns.find(function(x){ return x.id===id; });
   if(r){
     var med = meds.find(function(m){ return m.id===r.medId; });
-    if(med) med.qty = Math.max(0, (med.qty||0) - r.qty);
-    save('gp_meds', meds);
+    if(med){ med.qty = Math.max(0, (med.qty||0) - Number(r.qty||0)); med.updatedAt = Date.now(); }
+    // FIX 1: Send tombstone to Firebase FIRST, so deleted return does not come back on Sync
+    var ok = await initFB();
+    if(ok){
+      try{ await FB.setDoc(FB.doc(FBDB,'returns',r.id), {id:r.id, deleted:true, updatedAt:FB.serverTimestamp()}, {merge:true}); }catch(e){}
+      if(med){
+        try{ await FB.setDoc(FB.doc(FBDB,'meds',med.id), Object.assign({},med,{updatedAt:FB.serverTimestamp()}), {merge:true}); }catch(e){}
+      }
+    }
   }
   returns = returns.filter(function(x){ return x.id!==id; });
+  save('gp_meds', meds);
   save('gp_returns', returns);
   renderReturns();
 }
@@ -147,20 +196,37 @@ async function initFB(){
     FB=f; FBDB=f.getFirestore(a.initializeApp(firebaseConfig)); return true;
   }catch(e){ return false; }
 }
+function mergeByUpdatedAt(localArr, cloudArr){
+  var map={};
+  cloudArr.forEach(function(it){ if(it && it.id) map[it.id]=it; });
+  localArr.forEach(function(it){ if(!it || !it.id) return; var ex = map[it.id]; if(!ex) map[it.id]=it; else { var lt = it.updatedAt || 0, ct = (ex.updatedAt && ex.updatedAt.toMillis) ? ex.updatedAt.toMillis() : (ex.updatedAt || 0); if(lt >= ct) map[it.id]=it; } });
+  return Object.values(map).filter(function(x){ return !x.deleted; });
+}
 async function syncReturns(silent){
   var ok = await initFB(); if(!ok){ if(!silent) alert('Offline - saved locally'); return; }
+  document.getElementById('syncBadge').textContent = 'Syncing...';
   try{
     for(var i=0;i<returns.length;i++){ var r=returns[i]; await FB.setDoc(FB.doc(FBDB,'returns',r.id), Object.assign({},r,{updatedAt:FB.serverTimestamp()}), {merge:true}); }
     for(var j=0;j<meds.length;j++){ await FB.setDoc(FB.doc(FBDB,'meds',meds[j].id), Object.assign({},meds[j],{updatedAt:FB.serverTimestamp()}), {merge:true}); }
-    var snap = await FB.getDocs(FB.query(FB.collection(FBDB,'returns'), FB.limit(500)));
-    var cloud = snap.docs.map(function(d){ var o=d.data(); o.id=d.id; return o; });
-    var map={}; cloud.forEach(function(x){ map[x.id]=x; }); returns.forEach(function(x){ map[x.id]=x; });
-    returns = Object.values(map); save('gp_returns', returns);
-    renderReturns();
-    if(!silent) alert('Synced - '+returns.length+' returns');
-  }catch(e){ if(!silent) alert('Sync failed - saved locally'); }
+    var snapR = await FB.getDocs(FB.query(FB.collection(FBDB,'returns'), FB.limit(500)));
+    var cloudR = snapR.docs.map(function(d){ var o=d.data(); o.id=d.id; return o; });
+    returns = mergeByUpdatedAt(returns, cloudR); save('gp_returns', returns);
+    var snapS = await FB.getDocs(FB.query(FB.collection(FBDB,'sales'), FB.limit(1000)));
+    var cloudS = snapS.docs.map(function(d){ var o=d.data(); o.id=d.id; return o; });
+    sales = mergeByUpdatedAt(sales, cloudS); save('gp_sales', sales);
+    var snapM = await FB.getDocs(FB.query(FB.collection(FBDB,'meds'), FB.limit(1000)));
+    var cloudM = snapM.docs.map(function(d){ var o=d.data(); o.id=d.id; return o; });
+    meds = mergeByUpdatedAt(meds, cloudM); save('gp_meds', meds);
+    renderReturns(); renderSales(document.getElementById('searchSale').value);
+    document.getElementById('syncBadge').textContent = 'Online - Synced';
+    if(!silent) alert('Synced - '+returns.length+' returns, '+sales.length+' sales');
+  }catch(e){ document.getElementById('syncBadge').textContent = 'Offline - Local'; if(!silent) alert('Sync failed - saved locally'); }
 }
 
+document.getElementById('saleFrom').value = '2026-12-27';
+document.getElementById('saleTo').value = todayStr();
+document.getElementById('retFrom').value = '2026-12-27';
+document.getElementById('retTo').value = todayStr();
 renderSales(''); renderReturns(); initFB();
 </script>
 </body>
